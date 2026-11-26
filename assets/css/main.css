@@ -270,6 +270,29 @@
     .principles{min-height:130px}
     .pr{padding-top:14px}.pr .n{font-size:44px}.pr h3{font-size:26px}.pr p{font-size:14px}
   }
+  /* career pin must fit one screen: centre it and compact it on short desktop screens */
+  @media (min-width:901px){
+    .anim .path{height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;padding:76px 0 3vh}
+  }
+  @media (min-width:901px) and (max-height:880px){
+    .path-head h2{font-size:clamp(38px,7.4vh,64px)}
+    .path-head .lead{font-size:16px;line-height:1.5;max-width:480px}
+    .track{margin-top:3vh}
+    .spec{width:min(500px,82vw);padding:20px 24px 18px}
+    .spec h3{font-size:27px;margin:14px 0 2px}
+    .spec .co{font-size:13.5px}
+    .kv{margin:14px 0 12px}.kv div{padding:10px 10px 9px 0}
+    .kv b{font-size:25px}.kv span{margin-top:4px}
+    .spec ul{font-size:13.5px;gap:5px;line-height:1.5}
+    .highlight{margin-top:12px;padding:8px 12px;font-size:13.5px;line-height:1.45}
+  }
+  @media (min-width:901px) and (max-height:700px){
+    .path-head h2{font-size:40px}
+    .path-head .lead{font-size:14.5px}
+    .spec h3{font-size:24px;margin-top:10px}
+    .kv{margin:10px 0}.kv b{font-size:22px}
+    .spec ul{font-size:13px;gap:3px}
+  }
   @media (max-width:900px) and (max-height:720px){
     .lead-head h2{font-size:25px}.lead-head p{display:none}
     .principles{min-height:200px}.pr h3{font-size:23px}.pr .n{font-size:30px}.pr p{font-size:14px}
