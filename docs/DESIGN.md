@@ -57,7 +57,7 @@ All three load from Google Fonts. If they fail, the stack falls back to Georgia 
 
 1. **Motion tells the story.** Every animation shows progress in the narrative (the route draws, the rider runs, the principles change). No decoration-only motion.
 2. **One protagonist per scene.** The globe in Origins, the rider in How I lead.
-3. **Scroll is the timeline.** Scenes are scrubbed by scroll, not played automatically.
+3. **Scroll is the timeline.** Scenes are scrubbed by scroll, not played automatically. One exception: the hero story, where the globe's dots regroup into a BMX, a pen nib and a paper plane. It has chapter and pause buttons and returns to the globe as soon as the visitor scrolls.
 4. **Short.** Full scroll should take 60–90 seconds.
 5. **Respect the reader.** `prefers-reduced-motion` and failed script loads get a complete static layout.
 

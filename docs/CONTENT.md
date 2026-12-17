@@ -6,7 +6,7 @@ Every text on the site lives in `index.html` (and `cv.html` for the classic CV).
 
 | # | Section (id) | What it says | Key elements |
 |---|---|---|---|
-| 01 | Hero (`#hero`) | *Always in motion.* + positioning line | Meta strip: Verona · 7+ yrs · Sport retail & aviation |
+| 01 | Hero (`#hero`) | *Always in motion.* + positioning line | Meta strip: Verona · 7+ yrs · Sport retail & aviation · Hero story (desktop): 2002 João Pessoa → Italy · 2009–2021 BMX · 2018–2022 degree · today 20+ countries |
 | 02 | Origins (`#origins`) | João Pessoa → Italy (2002) → two cultures | Three text steps, distance counter (7,400 km) |
 | 03 | Numbers (`#numbers`) | A wider scope every time | 6+ cross-functional teams · 7+ years · 100K+ email & CRM audience · €3M+ budgets, plus the scope line Team → Organisation → Brands & budget → Business |
 | 04 | Career (`#path`) | *The path so far.* — two industries, one method | Five cards, newest first |

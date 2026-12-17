@@ -5,7 +5,7 @@ This is Caio de Oliveira's personal site: a static, scroll-driven one-page site 
 ## Golden rules
 
 1. **No build step.** Plain HTML/CSS/JS. Do not introduce frameworks, bundlers or npm dependencies for the site itself. `tools/` may use Node for one-off scripts only.
-2. **Classic scripts, not ES modules.** The site must keep working when `index.html` is opened from the file system (`file://`), where ES modules are blocked. Scripts load in order at the end of `<body>`: vendor libs → `globe-data.js` → `main.js`.
+2. **Classic scripts, not ES modules.** The site must keep working when `index.html` is opened from the file system (`file://`), where ES modules are blocked. Scripts load in order at the end of `<body>`: vendor libs → `globe-data.js` → `hero-shapes.js` → `main.js`.
 3. **Self-hosted libraries only.** Never switch vendor files back to CDN links: an earlier version broke when the CDN couldn't load. Pinned versions: GSAP 3.12.5, ScrollTrigger 3.12.5, Lenis 1.1.13, three.js r128 (UMD build, `window.THREE`).
 4. **Progressive enhancement is mandatory.** `main.js` adds the `anim` class to `<html>` only when the libraries loaded, motion is allowed and the viewport is sane. Every hidden or animated starting state in CSS must be scoped under `.anim`, and every scene needs a readable static layout under `html:not(.anim)`. Test with JavaScript disabled.
 5. **Facts must match the CV.** Dates, titles, numbers and languages must be identical across `index.html`, `cv.html`, the PDF CV and LinkedIn. Never invent results or metrics: use a `PLACEHOLDER` label instead and list it in `docs/CONTENT.md`.
@@ -43,6 +43,7 @@ Check at least: 1440×900, 1280×720, 1024×768, 820×1180, 390×844, 360×640, 
 | Any text | `index.html` (sections are commented) · `cv.html` |
 | Colours, fonts, spacing | `:root` tokens at the top of `assets/css/main.css` |
 | Scene timing, pins, globe pose | `assets/js/main.js` (sections 3–5) |
+| Hero story shapes (BMX, pen, paper plane) | `assets/js/hero-shapes.js` (captions in `index.html`, timing in `main.js` → `story`) |
 | Globe land dots | `tools/generate-globe-data.mjs` → regenerates `assets/js/globe-data.js` |
 | Open placeholders | `docs/CONTENT.md` |
 | Deployment | `docs/DEPLOY.md` (push to `main` = live in ~1 min) |

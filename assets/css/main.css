@@ -63,6 +63,21 @@
   .meta-strip span{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
   .meta-strip b{color:var(--ink);font-weight:600}
   .scroll-cue{position:absolute;right:var(--pad);bottom:26px;display:flex;align-items:center;gap:10px;font:500 11px var(--mono);letter-spacing:.14em;color:var(--muted)}
+  /* hero story: captions under the dots. Hidden unless the scene runs (.anim) */
+  .story{display:none}
+  .anim .story{display:block;position:absolute;left:75vw;top:calc(100svh - 116px);width:340px;margin-left:-170px;text-align:center}
+  .story ol{list-style:none;display:grid}
+  .story li{grid-area:1/1;font:400 20px/1.3 var(--serif);color:var(--ink);opacity:0;filter:blur(8px);transform:translateY(8px);transition:opacity .3s,filter .3s,transform .3s}
+  .story li.on{opacity:1;filter:none;transform:none;transition:opacity .6s .45s,filter .6s .45s,transform .6s cubic-bezier(.22,1,.36,1) .45s}
+  .story li small{display:block;font:600 11px var(--mono);letter-spacing:.12em;color:var(--clay);margin-bottom:4px}
+  .story-nav{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:8px}
+  .story-nav button{width:34px;height:24px;background:none;border:0;cursor:pointer;position:relative}
+  .story-nav [data-k]::before,.story-nav [data-k].on::after{content:"";position:absolute;left:0;right:0;top:11px;height:2px;border-radius:2px;background:var(--line)}
+  .story-nav [data-k]:hover::before{background:var(--muted)}
+  .story-nav [data-k].on::after{background:var(--clay);transform:scaleX(var(--p,0));transform-origin:left}
+  #storyPause{width:24px}
+  #storyPause::before{content:"";position:absolute;left:8px;top:7px;width:8px;height:10px;border:solid var(--muted);border-width:0 2.5px}
+  #storyPause.held::before{border-width:5px 0 5px 8px;border-color:transparent transparent transparent var(--muted);width:0;height:0}
   .scroll-cue i{width:1px;height:38px;background:var(--line);position:relative;overflow:hidden}
   .scroll-cue i::after{content:"";position:absolute;left:0;top:-40%;width:1px;height:40%;background:var(--clay);animation:cue 1.8s infinite}
   @keyframes cue{to{top:100%}}
