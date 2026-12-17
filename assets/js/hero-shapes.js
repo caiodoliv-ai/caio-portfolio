@@ -98,4 +98,138 @@
     dots.forEach(([q, c, w], i) => { pos.set(q, i * 3); col[i] = c; wheel[i] = w; });
     return { pos, col, wheel };
   };
+
+  /* ---------- the dot cloud (three.js), shared by main.js (desktop) and phone.js ----------
+     Each dot flies from shape "a" to shape "b" while uMix goes 0 → 1.
+     land: globe dots as x,y,z list · copies: dots per land dot (on the globe the extra ones overlap) */
+  window.heroDots = (land, copies, COL) => {
+    const THREE = window.THREE, LANDS = land.length / 3, DOTS = LANDS * copies;
+    const dotTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+      x.beginPath(); x.arc(32, 32, 28, 0, 7); x.fillStyle = '#fff'; x.fill(); return new THREE.CanvasTexture(c); })();
+    const SHAPE = [{ pos: Float32Array.from({ length: DOTS * 3 }, (_, i) => land[i % (LANDS * 3)]), col: new Float32Array(DOTS).fill(3), wheel: new Float32Array(DOTS) }]
+      .concat(['bmx', 'pen', 'plane'].map(n => window.heroShape(n, DOTS)));
+    const p = SHAPE[0].pos; let r = 7;                       // shuffle once, so continents dissolve evenly
+    for (let i = DOTS - 1; i > 0; i--) { r = (r * 16807) % 2147483647; const j = r % (i + 1);
+      for (let k = 0; k < 3; k++) { const t = p[i * 3 + k]; p[i * 3 + k] = p[j * 3 + k]; p[j * 3 + k] = t; } }
+    const POSE = [[0, 0, 0], [.14, -.62, 0], [.08, -.3, 0], [.5, -.45, .3]];   // resting rotation of each shape
+    const dotGeo = new THREE.BufferGeometry();
+    const ATTR = SHAPE.map(s => [new THREE.BufferAttribute(s.pos, 3), new THREE.BufferAttribute(s.col, 1), new THREE.BufferAttribute(s.wheel, 1)]);   // one GPU copy per shape
+    const setShape = (k, i) => ['pos', 'col', 'wheel'].forEach((key, n) =>
+      dotGeo.setAttribute((k ? ['bPos', 'bCol', 'bWheel'] : ['position', 'aCol', 'aWheel'])[n], ATTR[i][n]));
+    setShape(0, 0); setShape(1, 0);
+    dotGeo.setAttribute('seed', new THREE.BufferAttribute(Float32Array.from({ length: DOTS * 3 }, (_, i) => Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1), 3));
+    const U = { uMix: { value: 0 }, uA: { value: new THREE.Matrix4() }, uB: { value: new THREE.Matrix4() }, uTurn: { value: 0 }, uPx: { value: 1 }, uMap: { value: dotTex },
+      uDot: { value: COL.dayDot.clone() }, uInk: { value: new THREE.Color('#1F1E1B') }, uClay: { value: COL.clay }, uSoft: { value: new THREE.Color('#A89C88') } };
+    const dotMat = new THREE.ShaderMaterial({ uniforms: U, transparent: true, vertexShader: `
+      attribute vec3 bPos, seed; attribute float aCol, bCol, aWheel, bWheel;
+      uniform float uMix, uTurn, uPx; uniform mat4 uA, uB; uniform vec3 uDot, uInk, uClay, uSoft; varying vec3 vC;
+      vec3 tint(float c) { return c < .5 ? uInk : c < 1.5 ? uClay : c < 2.5 ? uSoft : uDot; }
+      vec3 roll(vec3 p, float w) {
+        if (w < .5) return p;
+        vec2 o = w < 1.5 ? vec2(-1.16, -.72) : w < 2.5 ? vec2(1.2, -.72) : vec2(-.22, -.66);
+        float a = -uTurn * (w > 2.5 ? .45 : 1.), s = sin(a), c = cos(a); vec2 q = p.xy - o;
+        return vec3(o + vec2(c * q.x - s * q.y, s * q.x + c * q.y), p.z);
+      }
+      void main() {
+        float k = clamp(uMix * 1.55 - seed.x * .55, 0., 1.); k = k * k * k * (k * (k * 6. - 15.) + 10.);
+        vec3 a = (uA * vec4(roll(position, aWheel), 1.)).xyz, b = (uB * vec4(roll(bPos, bWheel), 1.)).xyz;
+        vec3 p = mix(a, b, k) + (seed - .5) * vec3(1.5, 1.5, 1.1) * sin(3.14159 * k);
+        vC = mix(tint(aCol), tint(bCol), k);
+        vec4 mv = modelViewMatrix * vec4(p, 1.);
+        float size = mix(aCol > 2.5 ? .056 : .042, bCol > 2.5 ? .056 : .042, k);
+        gl_PointSize = size * uPx / -mv.z; gl_Position = projectionMatrix * mv;
+      }`, fragmentShader: `uniform sampler2D uMap; varying vec3 vC; void main() { float a = texture2D(uMap, gl_PointCoord).a; if (a < .4) discard; gl_FragColor = vec4(vC, a); }` });
+    const points = new THREE.Points(dotGeo, dotMat); points.frustumCulled = false;
+    const eul = new THREE.Euler();
+    const pose = (m, i, now, globeM, aim) => {
+      if (i === 0) return m.copy(globeM);
+      const s = now / 1000, q = POSE[i];
+      eul.set(q[0] + aim.y * .35 + Math.sin(s * .9) * .04, q[1] + aim.x * .7 + Math.sin(s * .6) * .16, q[2] + Math.sin(s * .8) * (i === 3 ? .07 : .02));
+      m.makeRotationFromEuler(eul); m.elements[13] = Math.sin(s * 1.3) * (i === 3 ? .1 : .03); return m;
+    };
+    return { points, U, setShape, pose, count: SHAPE.length };
+  };
+
+  /* ---------- the story: captions, chapter buttons, pause, and which shape comes next ----------
+     away(): true when the hero is left and the dots must be a globe again */
+  window.heroStory = (HD, away, onChange = () => {}) => {
+    const el = document.getElementById('story'), items = [...el.querySelectorAll('li')], tabs = [...el.querySelectorAll('.story-nav [data-k]')], pause = document.getElementById('storyPause');
+    const HOLD = [3.2, 5, 4.6, 4.6], FLY = 1.7;
+    let a = 0, b = 0, mix = 1, t = 0, want = 0, held = false, hover = false;
+    const say = k => { items.forEach((x, i) => x.classList.toggle('on', i === k)); tabs.forEach((x, i) => { x.classList.toggle('on', i === k); x.setAttribute('aria-pressed', i === k); }); };
+    const go = k => { want = k; t = 0; };
+    tabs.forEach((x, i) => x.addEventListener('click', () => { go(i); hold(true); }));
+    const hold = v => { held = v; pause.setAttribute('aria-label', v ? 'Play the story' : 'Pause the story'); pause.classList.toggle('held', v); };
+    pause.addEventListener('click', () => hold(!held));
+    el.addEventListener('pointerenter', () => hover = true); el.addEventListener('pointerleave', () => hover = false);
+    say(0);
+    return { tick(dt) {
+      const gone = away();
+      if (gone) { want = 0; t = 0; }
+      if (mix < 1) mix = Math.min(1, mix + dt / FLY * (want !== b ? 2.6 : 1));
+      else if (want !== b) { a = b; b = want; mix = 0; HD.setShape(0, a); HD.setShape(1, b); say(b); onChange(); }
+      else if (!gone && !held && !hover) { t += dt; if (t > HOLD[b]) go((b + 1) % HD.count); }
+      tabs[b].style.setProperty('--p', held ? 1 : Math.min(1, t / HOLD[b]));
+      return { a, b, mix, globe: (a === 0 ? 1 - mix : 0) + (b === 0 ? mix : 0) };
+    } };
+  };
+
+  /* ---------- the headline: letters start scattered, then find their order ----------
+     Each letter is a small spring. hop(): a light wave, played when the shape changes.
+     Move the mouse through the title, or tap it, and the letters give way. */
+  window.heroTitle = h1 => {
+    const plain = h1.innerHTML, L = []; h1.setAttribute('aria-label', h1.innerText.replace(/\s+/g, ' ').trim());
+    const split = (n, wrap) => [...n.childNodes].forEach(c => {
+      if (c.nodeType === 3) { const f = document.createDocumentFragment();
+        c.textContent.split(/(\s+)/).forEach(t => { if (!t) return; if (/^\s+$/.test(t)) return f.append(' ');
+          const w = document.createElement('span'); w.className = 'lw'; [...t].forEach(ch => w.append(wrap(ch))); f.append(w); });
+        c.replaceWith(f);
+      } else if (c.tagName !== 'BR') split(c, wrap); });
+    split(h1, ch => { const el = document.createElement('span'); el.className = 'lt'; el.textContent = ch; el.setAttribute('aria-hidden', 'true');
+      L.push({ el, x: 0, y: 0, r: 0, vx: 0, vy: 0, vr: 0, free: 0 }); return el; });
+    // separate letters lose the font's kerning: measure the untouched headline and give it back
+    const kern = () => {
+      const g = h1.cloneNode(false); g.removeAttribute('id'); g.innerHTML = plain; g.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap'; g.setAttribute('aria-hidden', 'true'); h1.after(g);
+      const em = parseFloat(getComputedStyle(h1).fontSize), at = [], tw = document.createTreeWalker(g, 4), rg = document.createRange(); let n;
+      while ((n = tw.nextNode())) [...n.data].forEach((ch, i) => { if (/\s/.test(ch)) return; rg.setStart(n, i); rg.setEnd(n, i + 1); at.push(rg.getBoundingClientRect().left); });
+      g.remove(); L.forEach(l => l.el.style.marginLeft = '');
+      const left = L.map(l => l.el.offsetLeft), own = L.map(l => l.el.getBoundingClientRect().width); void own;
+      L.forEach((l, i) => { if (i && l.el.previousSibling) l.el.style.marginLeft = ((at[i] - at[i - 1]) - (left[i] - left[i - 1])) / em + 'em'; });
+    };
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    let run = false, last = 0, mx = -1e4, my = -1e4, homes = [];
+    const measure = () => { const t = L.map(l => l.el.style.transform); L.forEach(l => l.el.style.transform = 'none');
+      homes = L.map(l => { const r = l.el.getBoundingClientRect(); return [r.left + r.width / 2 + scrollX, r.top + r.height / 2 + scrollY]; }); L.forEach((l, i) => l.el.style.transform = t[i]); };
+    const start = () => { if (!run) { run = true; last = performance.now(); requestAnimationFrame(tick); } };
+    function tick(now) {
+      const dt = Math.min((now - last) / 1000, .033); last = now; let busy = false;
+      L.forEach((l, i) => {
+        const wait = now < l.free;
+        if (wait) { l.x += Math.sin(now / 700 + i * 2) * .25; l.y += Math.cos(now / 800 + i) * .25; l.r += Math.sin(now / 900 + i) * .08; }
+        else {
+          let ax = -l.x * 95 - l.vx * 13, ay = -l.y * 95 - l.vy * 13;
+          const dx = homes[i][0] + l.x - mx, dy = homes[i][1] + l.y - my, d = Math.hypot(dx, dy);
+          if (d < 110) { const f = (1 - d / 110) * 5200; ax += dx / (d || 1) * f; ay += dy / (d || 1) * f; l.vr += dx / (d || 1) * 14; }
+          l.vx += ax * dt; l.vy += ay * dt; l.vr += (-l.r * 95 - l.vr * 12) * dt;
+          l.x += l.vx * dt; l.y += l.vy * dt; l.r += l.vr * dt;
+        }
+        const still = !wait && Math.abs(l.x) + Math.abs(l.y) + Math.abs(l.r) < .08 && Math.abs(l.vx) + Math.abs(l.vy) + Math.abs(l.vr) < .8;
+        if (still) l.x = l.y = l.r = l.vx = l.vy = l.vr = 0; else busy = true;
+        l.el.style.transform = still ? '' : `translate(${l.x.toFixed(2)}px,${l.y.toFixed(2)}px) rotate(${l.r.toFixed(2)}deg)`;
+      });
+      busy ? requestAnimationFrame(tick) : run = false;
+    }
+    // scatter over the free part of the first screen, then come home one after the other
+    const scatter = (hold, jump) => { measure(); const now = performance.now(), W = innerWidth, top = 80, H = Math.min(innerHeight, 1000);
+      L.forEach((l, i) => { const x = rnd(W * .06, W * .94) - homes[i][0], y = rnd(top + 20, H * .86) - homes[i][1], r = rnd(-70, 70); l.free = now + hold + i * 70;
+        if (jump) { l.x = x; l.y = y; l.r = r; } else { l.free = 0; l.vx = x * 9; l.vy = y * 9; l.vr = r * 12; } });
+      start(); };
+    const hop = () => { measure(); L.forEach((l, i) => setTimeout(() => { l.vy -= rnd(90, 170); l.vr += rnd(-90, 90); start(); }, i * 45)); };
+    h1.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; if (!run) measure(); mx = e.pageX; my = e.pageY; start(); });
+    h1.addEventListener('pointerleave', () => { mx = my = -1e4; });
+    h1.addEventListener('click', () => scatter(0, false));
+    kern(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(kern);
+    scatter(900, true);
+    return { hop };
+  };
 })();

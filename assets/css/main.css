@@ -29,6 +29,9 @@
   /* word reveal */
   .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.1em;margin-bottom:-.1em}
   .w>span{display:inline-block;will-change:transform}
+  /* hero headline letters (heroTitle in hero-shapes.js) */
+  .lw{display:inline-block;white-space:nowrap}.lt{display:inline-block;will-change:transform}
+  .anim .hero h1,html.m .hero h1{position:relative;z-index:3;user-select:none;-webkit-user-select:none}
 
   .btn{display:inline-flex;align-items:center;gap:10px;font:600 14px var(--sans);padding:13px 20px;border-radius:999px;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer;transition:transform .2s}
   .btn:hover{transform:translateY(-2px)}
@@ -325,7 +328,7 @@
   html:not(.anim) .swipe{display:block}
   html:not(.anim) .lead-sec{height:auto;padding:12vh 0 4vh}
   html:not(.anim) .bmx-view{overflow-x:auto}
-  html:not(.anim) .track-svg{transform:none!important}
+  html:not(.anim):not(.m) .track-svg{transform:none!important}
   html:not(.anim) .principles{min-height:0;display:grid;gap:34px}
   html:not(.anim) .pr{position:static;opacity:1;visibility:visible}
   html:not(.anim) .dots{display:none}
@@ -339,7 +342,7 @@
   /* ---------- phone mode (html.m): see PHONE block below ---------- */
 
   /* phone-only elements: hidden on desktop */
-  .hero-photo,.only-phone,.dotsbar{display:none}
+  .hero-photo,.only-phone,.dotsbar,.dots-slot{display:none}
 
   /* ---------- PHONE (≤ 900px) · "the CV in your pocket" ----------
      One column, seven short blocks, no scroll scenes, no globe.
@@ -428,9 +431,59 @@
     /* centring from earlier phone styles is not used here */
     .hero,.numbers>.eyebrow,.numbers>h2,.path-head,.lead-head,.edu>.eyebrow,.now>.eyebrow,.now>h2{text-align:left}
 
-    /* light fade for section heads only */
-    html.m .fade{opacity:0;transform:translateY(12px);transition:opacity .6s ease,transform .6s ease}
-    html.m .fade.in{opacity:1;transform:none}
+    /* ---------- phone motion (html.m, see phone.js). Static phones never get these rules ---------- */
+    /* headings come into focus word by word */
+    html.m .fw{display:inline-block;transition:opacity .6s,filter .6s,transform .7s cubic-bezier(.22,1,.36,1);transition-delay:calc(var(--i)*70ms)}
+    html.m .fade .fw{opacity:0;filter:blur(8px);transform:translateY(.35em)}
+    html.m .fade.in .fw{opacity:1;filter:none;transform:none}
+    /* blocks rise a little */
+    html.m .up{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .7s cubic-bezier(.22,1,.36,1);transition-delay:calc(var(--i,0)*80ms)}
+    html.m .up.in{opacity:1;transform:none}
+    html.m .track .spec.up{transform:translateX(60px)}
+    html.m .track .spec.up.in{transform:none}
+
+    /* dots: hero story + origins globe (html.m3d = WebGL works) */
+    .m3d .dots-slot{display:block;position:relative;height:clamp(190px,31svh,290px);margin-inline:calc(var(--pad)*-1);touch-action:pan-y}
+    .m3d .dots-slot canvas{position:absolute;left:0;top:-30px;width:100%;height:calc(100% + 60px);pointer-events:none}
+    html.m3d:not(.anim) .hero{padding-top:76px;padding-bottom:44px}
+    .m3d .hero-photo{width:60px;height:60px;margin-bottom:12px}
+    .m3d .hero .eyebrow{font-size:10px;letter-spacing:.1em}
+    .m3d .hero h1{margin:8px 0 4px}
+    .m3d .hero .dots-slot{order:1}
+    .m3d .story{display:block;order:2;text-align:center;margin-top:2px}
+    .m3d .hero .lead{order:3;margin-top:12px;max-width:none}
+    .m3d .hero .ctas{order:4;margin-top:18px}
+    .m3d .story li{font-size:19px}
+    .m3d .story-nav{gap:4px;margin-top:0}
+    .m3d .story-nav button{width:44px;height:44px}
+    .m3d .story-nav [data-k]::before,.m3d .story-nav [data-k].on::after{top:21px;left:4px;right:4px}
+    .m3d #storyPause::before{left:18px;top:17px}
+
+    html.m3d:not(.anim) .origins{overflow:visible;padding:40px 0 56px}
+    html.m3d:not(.anim) .origins .wrap{gap:0}
+    .m3d .origins .dots-slot{position:sticky;top:56px;z-index:2;background:var(--night);height:clamp(220px,38svh,340px)}
+    .m3d .origins .dots-slot::after{content:"";position:absolute;inset:100% 0 auto;height:48px;background:linear-gradient(var(--night),transparent)}
+    .m3d .origins .dots-slot canvas{top:0;height:100%}
+    html.m3d:not(.anim) .o-hud{display:block!important;position:sticky!important;top:calc(56px + clamp(220px,38svh,340px) - 34px);z-index:3;order:1;height:34px;max-width:none!important}
+    .m3d .o-hud small,.m3d .o-hud .route{display:none}
+    .m3d .o-hud b{font-size:15px;color:var(--clay-2);letter-spacing:.06em;text-align:right}
+    .m3d .o-step{order:2}
+    html.m3d:not(.anim) .o-step{display:flex!important;flex-direction:column;justify-content:center;min-height:min(46svh,400px);transition:opacity .4s}
+    html.m3d .o-step[data-step]:not(.now-on){opacity:.25}
+
+    /* the rider follows the scroll while the principles pass */
+    html.m .bmx-view{display:block!important;position:sticky;top:56px;z-index:2;overflow:hidden;background:var(--paper);margin:18px 0 0;padding:6px 0}
+    html.m:not(.anim) .lead-sec{overflow:visible}
+    html.m .track-svg{width:auto;height:150px;display:block;will-change:transform}
+    html.m .pr{transition:opacity .4s}
+    html.m:not(.anim) .pr{padding-block:30px}
+    html.m .pr:not(.now-on){opacity:.3}
+    html.m .pr .n{transition:color .4s}
+
+    /* greetings rotate above the languages */
+    html.m .hello{display:block!important;font-size:84px;margin-bottom:14px}
+    html.m .hello span{display:block!important;opacity:0;filter:blur(8px);transform:translateY(40%);transition:opacity .5s,filter .5s,transform .6s cubic-bezier(.22,1,.36,1)}
+    html.m .hello span.in{opacity:1;filter:none;transform:none}
   }
 
 

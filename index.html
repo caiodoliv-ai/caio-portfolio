@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/main.css?v=202612171300">
+<link rel="stylesheet" href="assets/css/main.css?v=202612171340">
 </head>
 <body>
 
@@ -49,7 +49,7 @@
 <section class="hero wrap" id="hero">
   <img class="hero-photo" src="assets/img/portrait.jpg" alt="Portrait of Caio de Oliveira" width="960" height="1200" decoding="async"><!-- phone only -->
   <div class="eyebrow rv">Caio de Oliveira · Marketing strategy &amp; brand</div>
-  <h1 class="split">Always<br>in <em>motion.</em></h1>
+  <h1>Always<br>in <em>motion.</em></h1>
   <p class="lead rv">I lead integrated marketing that connects brand and performance, aligning teams, partners and data around one goal.</p>
   <div class="ctas rv">
     <a class="btn clay" href="#origins" data-go>Start the story
@@ -62,7 +62,8 @@
     <span><b>€3M+</b> budgets managed</span>
     <span><b>6+</b> cross-functional teams led</span>
   </div>
-  <!-- captions for the dots: globe → BMX → pen → paper plane (desktop only) -->
+  <div class="dots-slot" id="slotHero" aria-hidden="true"><canvas></canvas></div><!-- phone only: the dots play here -->
+  <!-- captions for the dots: globe → BMX → pen → paper plane -->
   <div class="story" id="story">
     <ol>
       <li class="on"><small>2002</small>From João Pessoa to Italy</li>
@@ -82,6 +83,7 @@
 <section class="origins" id="origins">
   <div class="wrap">
     <div class="o-title"><div class="eyebrow">01 · Origins</div></div>
+    <div class="dots-slot" id="slotOrigins" aria-hidden="true"><canvas></canvas></div><!-- phone only: globe and route -->
     <svg class="o-map" viewBox="0 0 340 170" aria-hidden="true">
       <path class="o-route-bg" d="M44 140 C 110 20, 230 6, 298 40" fill="none" stroke="#3a3732" stroke-width="2" stroke-dasharray="4 6"/>
       <path class="o-route" d="M44 140 C 110 20, 230 6, 298 40" fill="none" stroke="#E08A62" stroke-width="3" stroke-linecap="round" pathLength="100"/>
@@ -352,7 +354,8 @@
 <script src="assets/js/vendor/lenis.min.js"></script>
 <script src="assets/js/vendor/three.min.js"></script>
 <script src="assets/js/globe-data.js"></script>
-<script src="assets/js/hero-shapes.js?v=202612171300"></script>
-<script src="assets/js/main.js?v=202612171300"></script>
+<script src="assets/js/hero-shapes.js?v=202612171340"></script>
+<script src="assets/js/main.js?v=202612171340"></script>
+<script src="assets/js/phone.js?v=202612171340"></script>
 </body>
 </html>

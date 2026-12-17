@@ -66,3 +66,11 @@ All three load from Google Fonts. If they fail, the stack falls back to Georgia 
 - Self-drawn SVG only (monogram, rider, track, radar). No stock icons.
 - Photos to add: portrait (warm natural light, 4:5) and optionally a BMX race photo.
 - No company logos.
+
+
+## Benchmarks
+
+- **ramp.design**: object story in the hero, clean animated work grid, photo sphere ("Beyond the work").
+- **elenaborisova.life**: scattered headline letters that find their order. Ours settle by themselves, so the headline is readable without scrolling.
+
+Take the idea, never the code or assets.

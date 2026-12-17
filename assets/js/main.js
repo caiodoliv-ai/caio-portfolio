@@ -14,7 +14,7 @@ const isMobile = () => innerWidth <= 900;
 const D = Math.PI / 180;
 // Two motion modes:
 //   ANIM   desktop/tablet (> 900px): pinned GSAP scroll scenes + globe
-//   MOBILE phones (<= 900px): no pins; light reveal animations on the static layout
+//   MOBILE phones (<= 900px): no pins, native scroll; see assets/js/phone.js
 const LIBS = !!(window.gsap && window.ScrollTrigger && window.THREE);
 const PHONE = matchMedia('(max-width: 900px)').matches;
 const ANIM = LIBS && !REDUCED && !PHONE && innerHeight < (screen.height || 2000) * 2;
@@ -113,51 +113,13 @@ const COL = {
 const ballMat = new THREE.MeshBasicMaterial({ color: COL.dayBall.clone() });
 const ball = new THREE.Mesh(new THREE.SphereGeometry(R * .985, 64, 48), ballMat); spin.add(ball);
 
-const dotTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
-  x.beginPath(); x.arc(32, 32, 28, 0, 7); x.fillStyle = '#fff'; x.fill(); return new THREE.CanvasTexture(c); })();
 const pts = [];
 for (let i = 0; i < LAND.length; i += 6) {
   const lat = parseInt(LAND.slice(i, i + 3), 36) / 10 - 90, lon = parseInt(LAND.slice(i + 3, i + 6), 36) / 10 - 180;
   const v = ll(lat, lon, R * 1.002); pts.push(v.x, v.y, v.z);
 }
-/* The same dots tell the hero story: globe → BMX → pen → paper plane → globe.
-   Each dot flies from shape "a" to shape "b" while uMix goes 0 → 1 (see assets/js/hero-shapes.js). */
-const LANDS = pts.length / 3, DOTS = LANDS * 3;   // three times the land dots: on the globe the extra ones sit on top of each other
-const SHAPE = [{ pos: Float32Array.from({ length: DOTS * 3 }, (_, i) => pts[i % (LANDS * 3)]), col: new Float32Array(DOTS).fill(3), wheel: new Float32Array(DOTS) }]
-  .concat(['bmx', 'pen', 'plane'].map(n => window.heroShape(n, DOTS)));
-(() => {   // shuffle globe dots once, so continents dissolve evenly instead of south to north
-  const p = SHAPE[0].pos; let r = 7;
-  for (let i = DOTS - 1; i > 0; i--) { r = (r * 16807) % 2147483647; const j = r % (i + 1);
-    for (let k = 0; k < 3; k++) { const t = p[i * 3 + k]; p[i * 3 + k] = p[j * 3 + k]; p[j * 3 + k] = t; } }
-})();
-const POSE = [[0, 0, 0], [.14, -.62, 0], [.08, -.3, 0], [.5, -.45, .3]];   // resting rotation of each shape
-const dotGeo = new THREE.BufferGeometry();
-const setShape = (k, i) => { dotGeo.setAttribute(k ? 'bPos' : 'position', new THREE.BufferAttribute(SHAPE[i].pos, 3));
-  dotGeo.setAttribute(k ? 'bCol' : 'aCol', new THREE.BufferAttribute(SHAPE[i].col, 1)); dotGeo.setAttribute(k ? 'bWheel' : 'aWheel', new THREE.BufferAttribute(SHAPE[i].wheel, 1)); };
-setShape(0, 0); setShape(1, 0);
-dotGeo.setAttribute('seed', new THREE.BufferAttribute(Float32Array.from({ length: DOTS * 3 }, (_, i) => Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1), 3));
-const U = { uMix: { value: 0 }, uA: { value: new THREE.Matrix4() }, uB: { value: new THREE.Matrix4() }, uTurn: { value: 0 }, uPx: { value: 1 }, uMap: { value: dotTex },
-  uDot: { value: COL.dayDot.clone() }, uInk: { value: new THREE.Color('#1F1E1B') }, uClay: { value: COL.clay }, uSoft: { value: new THREE.Color('#A89C88') } };
-const dotMat = new THREE.ShaderMaterial({ uniforms: U, transparent: true, vertexShader: `
-  attribute vec3 bPos, seed; attribute float aCol, bCol, aWheel, bWheel;
-  uniform float uMix, uTurn, uPx; uniform mat4 uA, uB; uniform vec3 uDot, uInk, uClay, uSoft; varying vec3 vC;
-  vec3 tint(float c) { return c < .5 ? uInk : c < 1.5 ? uClay : c < 2.5 ? uSoft : uDot; }
-  vec3 roll(vec3 p, float w) {
-    if (w < .5) return p;
-    vec2 o = w < 1.5 ? vec2(-1.16, -.72) : w < 2.5 ? vec2(1.2, -.72) : vec2(-.22, -.66);
-    float a = -uTurn * (w > 2.5 ? .45 : 1.), s = sin(a), c = cos(a); vec2 q = p.xy - o;
-    return vec3(o + vec2(c * q.x - s * q.y, s * q.x + c * q.y), p.z);
-  }
-  void main() {
-    float k = clamp(uMix * 1.55 - seed.x * .55, 0., 1.); k = k * k * k * (k * (k * 6. - 15.) + 10.);
-    vec3 a = (uA * vec4(roll(position, aWheel), 1.)).xyz, b = (uB * vec4(roll(bPos, bWheel), 1.)).xyz;
-    vec3 p = mix(a, b, k) + (seed - .5) * vec3(1.5, 1.5, 1.1) * sin(3.14159 * k);
-    vC = mix(tint(aCol), tint(bCol), k);
-    vec4 mv = modelViewMatrix * vec4(p, 1.);
-    float size = mix(aCol > 2.5 ? .056 : .042, bCol > 2.5 ? .056 : .042, k);
-    gl_PointSize = size * uPx / -mv.z; gl_Position = projectionMatrix * mv;
-  }`, fragmentShader: `uniform sampler2D uMap; varying vec3 vC; void main() { float a = texture2D(uMap, gl_PointCoord).a; if (a < .4) discard; gl_FragColor = vec4(vC, a); }` });
-const dotCloud = new THREE.Points(dotGeo, dotMat); dotCloud.frustumCulled = false; root.add(dotCloud);
+/* The same dots tell the hero story: globe → BMX → pen → paper plane → globe (see assets/js/hero-shapes.js) */
+const HD = window.heroDots(pts, 3, COL), U = HD.U; root.add(HD.points);
 
 const CITY = { JPA: [-7.12, -34.86], VRN: [45.40, 10.89] };
 const markers = {};
@@ -269,7 +231,6 @@ gsap.to(S, { op: 0, scale: () => isMobile() ? .7 : 1.1, labels: 0, ease: 'none',
 
 // reveals
 if (!REDUCED) {
-  gsap.from('.hero .w>span', { yPercent: 115, duration: 1.2, ease: 'power4.out', stagger: .08, delay: .15 });
   gsap.to('.hero .rv', { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out', stagger: .1, delay: .5 });
   gsap.utils.toArray('.split').filter(el => !el.closest('.hero')).forEach(el => gsap.from(el.querySelectorAll('.w>span'), {
     yPercent: 115, duration: 1.1, ease: 'power4.out', stagger: .06, scrollTrigger: { trigger: el, start: 'top 85%' } }));
@@ -313,37 +274,11 @@ addEventListener('load', () => ScrollTrigger.refresh());
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
 })();
 
-/* ---------------- hero story: which shape the dots are in ---------------- */
-const story = (() => {
-  const el = document.getElementById('story'), items = [...el.querySelectorAll('li')], tabs = [...el.querySelectorAll('.story-nav [data-k]')], pause = document.getElementById('storyPause');
-  const HOLD = [3.2, 5, 4.6, 4.6], FLY = 1.7;
-  let a = 0, b = 0, mix = 1, t = 0, want = 0, held = false, hover = false;
-  const say = k => { items.forEach((x, i) => x.classList.toggle('on', i === k)); tabs.forEach((x, i) => { x.classList.toggle('on', i === k); x.setAttribute('aria-pressed', i === k); }); };
-  const go = k => { want = k; t = 0; };
-  tabs.forEach((x, i) => x.addEventListener('click', () => { go(i); hold(true); }));
-  const hold = v => { held = v; pause.setAttribute('aria-label', v ? 'Play the story' : 'Pause the story'); pause.classList.toggle('held', v); };
-  pause.addEventListener('click', () => hold(!held));
-  el.addEventListener('pointerenter', () => hover = true); el.addEventListener('pointerleave', () => hover = false);
-  say(0);
-  return { tick(dt) {
-    const away = scrollY > innerHeight * .22;                // the origins scene always needs the globe
-    if (away) { want = 0; t = 0; }
-    if (mix < 1) mix = Math.min(1, mix + dt / FLY * (want !== b ? 2.6 : 1));
-    else if (want !== b) { a = b; b = want; mix = 0; setShape(0, a); setShape(1, b); say(b); }
-    else if (!away && !held && !hover) { t += dt; if (t > HOLD[b]) go((b + 1) % SHAPE.length); }
-    tabs[b].style.setProperty('--p', held ? 1 : Math.min(1, t / HOLD[b]));
-    return { a, b, mix, globe: (a === 0 ? 1 - mix : 0) + (b === 0 ? mix : 0) };
-  } };
-})();
 const aim = { x: 0, y: 0, tx: 0, ty: 0 };
 addEventListener('pointermove', e => { aim.tx = e.clientX / innerWidth - .5; aim.ty = e.clientY / innerHeight - .5; }, { passive: true });
-const eul = new THREE.Euler(), globeM = new THREE.Matrix4();
-function pose(m, i, now) {
-  if (i === 0) return m.copy(globeM);
-  const s = now / 1000, p = POSE[i];
-  eul.set(p[0] + aim.y * .35 + Math.sin(s * .9) * .04, p[1] + aim.x * .7 + Math.sin(s * .6) * .16, p[2] + Math.sin(s * .8) * (i === 3 ? .07 : .02));
-  m.makeRotationFromEuler(eul); m.elements[13] = Math.sin(s * 1.3) * (i === 3 ? .1 : .03); return m;
-}
+const globeM = new THREE.Matrix4();
+const title = window.heroTitle(document.querySelector('.hero h1'));
+const story = window.heroStory(HD, () => scrollY > innerHeight * .22, () => { if (scrollY < innerHeight * .2) title.hop(); });   // the origins scene always needs the globe
 
 /* ---------------- render loop ---------------- */
 const KM = 7400; // great-circle João Pessoa → Verona, approx.
@@ -383,7 +318,7 @@ function frame(now) {
   const st = story.tick(dt), g = gsap.parseEase('power2.inOut')(st.globe);
   aim.x += (aim.tx - aim.x) * .05; aim.y += (aim.ty - aim.y) * .05;
   tilt.updateMatrix(); spin.updateMatrix(); globeM.multiplyMatrices(tilt.matrix, spin.matrix);
-  pose(U.uA.value, st.a, now); pose(U.uB.value, st.b, now);
+  HD.pose(U.uA.value, st.a, now, globeM, aim); HD.pose(U.uB.value, st.b, now, globeM, aim);
   U.uMix.value = st.mix; U.uTurn.value = now / 1000 * 1.5 % (Math.PI * 40);
   ball.visible = g > .02; ball.scale.setScalar(Math.max(g, .02));
   canvas.style.opacity = S.op;
@@ -406,12 +341,5 @@ requestAnimationFrame(frame);
 } // end ANIM
 
 /* =================================================================
-   7. Phone mode — "the CV in your pocket": one column, no scenes.
-      Only a light fade on section heads; career cards swipe sideways.
+   7. Phone mode (<= 900px) lives in assets/js/phone.js
    ================================================================= */
-if (MOBILE) {
-  const heads = [...document.querySelectorAll('main h2, main section > .eyebrow, .path-head .eyebrow, .lead-head .eyebrow')];
-  heads.forEach(h => h.classList.add('fade'));
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-  heads.forEach(h => io.observe(h));
-}
