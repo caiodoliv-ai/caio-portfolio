@@ -36,7 +36,7 @@ None right now. If a fact is missing, add a `PLACEHOLDER` label in the code and 
 | Born | João Pessoa, Brazil |
 | Moved to Italy | 2002 |
 | Based | Verona, Italy |
-| Air Dolomiti (Lufthansa Group) | Marketing & Communication Specialist · May 2024 – present |
+| Air Dolomiti (Lufthansa Group) | Senior Marketing & Communication Specialist · May 2024 – present |
 | Decathlon Italia | Digital Marketing Specialist · Mar 2022 – Apr 2024 |
 | Decathlon Italia | Communication Specialist, Internal & DE&I · Jan 2021 – Mar 2022 |
 | Decathlon Italia | Sport Leader, Retail Team Lead · Nov 2014 – Feb 2022 |
