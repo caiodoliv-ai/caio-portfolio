@@ -118,7 +118,7 @@ for (let i = 0; i < LAND.length; i += 6) {
   const lat = parseInt(LAND.slice(i, i + 3), 36) / 10 - 90, lon = parseInt(LAND.slice(i + 3, i + 6), 36) / 10 - 180;
   const v = ll(lat, lon, R * 1.002); pts.push(v.x, v.y, v.z);
 }
-/* The same dots tell the hero story: globe → BMX → pen → airliner → globe (see assets/js/hero-shapes.js) */
+/* The same dots tell the hero story: globe → BMX → pen → paper plane → globe (see assets/js/hero-shapes.js) */
 const HD = window.heroDots(pts, 3, COL), U = HD.U; root.add(HD.points);
 
 const CITY = { JPA: [-7.12, -34.86], VRN: [45.40, 10.89] };
