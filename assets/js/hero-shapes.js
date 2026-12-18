@@ -74,28 +74,34 @@
         out.push(path(t => { const k = t * 4, s = .09, e = [[-s, -s], [s, -s], [s, s], [-s, s], [-s, -s]], i = Math.min(3, Math.floor(k)), g = lerp(e[i], e[i + 1], k - i); return [p[0] + g[0], p[1] + g[1]]; }, .7, .008, INK)); });
       return out;
     },
-    plane() {                                                       // a clean side profile of an airliner, nose to +x
-      const X0 = -1.8, X1 = 1.82, NB = 1.15, TB = -.9, TIP = -.1, out = [];
-      const nose = x => Math.sqrt(Math.max(0, 1 - ((x - NB) / (X1 - NB)) ** 2));
-      const top = x => x > NB ? TIP + (.28 - TIP) * nose(x) ** .6 : x < TB ? .28 + .08 * ((TB - x) / (TB - X0)) : .28;
-      const bot = x => x > NB ? TIP + (-.28 - TIP) * nose(x) ** 1.15 : x < TB ? -.28 + .5 * ((TB - x) / (TB - X0)) ** 1.3 : -.28;
-      const fr = v => v - Math.floor(v), line = (a, b, w = 1.2) => out.push(tube(a, b, .009, INK, 0, w));
-      [top, bot].forEach(f => out.push(path(t => { const x = X0 + (X1 - X0) * t; return [x, f(x), 0]; }, 3.6, .008, INK)));          // outline
-      line([X0, bot(X0), 0], [X0, top(X0), 0]);
-      out.push({ w: 6, c: SOFT, p: 0, at: (i, n) => { const x = X0 + .05 + (X1 - X0 - .1) * fr(i * .61803 + .3), y = bot(x) + (top(x) - bot(x)) * (.1 + .8 * fr(i * .75488 + .1));
-        return [x, y, (fr(i * .56984) - .5) * .24]; } });                                                                        // fuselage
-      out.push({ w: .9, c: INK, p: 0, at: (i, n) => { const k = i % 26, t = i / n * TAU * 3; return [-.85 + k * .075 + .014 * Math.cos(t), .1 + .02 * Math.sin(t), .02]; } });   // windows
-      line([1.4, .14, .02], [1.6, .08, .02]);                                                                                  // cockpit
-      const fin = [[-.95, .28, 0], [-1.58, 1.04, 0], [-1.86, 1.04, 0], [-1.78, .35, 0]];
-      out.push(face(fin[0], fin[1], fin[3], CLAY, 2), face(fin[1], fin[2], fin[3], CLAY, 2));                                    // tail fin
-      [[0, 1], [1, 2], [2, 3]].forEach(([i, j]) => line(fin[i], fin[j]));
-      line([-1.42, .34, .05], [-1.95, .42, .05], 1.4);                                                                          // tailplane
-      const W = [[.55, -.16, .05], [-.62, -.22, .05], [-.74, -.3, .05], [.4, -.27, .05]];                                         // wing
-      out.push(face(W[0], W[1], W[3], SOFT, 2), face(W[1], W[2], W[3], SOFT, 2)); [[0, 1], [1, 2], [2, 3], [3, 0]].forEach(([i, j]) => line(W[i], W[j], 1));
-      const E = [.5, -.41], ex = .36, ey = .11;                                                                                    // engine
-      out.push(path(t => { const a = t * TAU, c = Math.cos(a); return [E[0] + ex * Math.sign(c) * Math.abs(c) ** .3, E[1] + ey * Math.sin(a), .1]; }, 3.4, .007, INK));
-      out.push({ w: .5, c: CLAY, p: 0, at: (i, n) => { const a = i / n * TAU; return [E[0] + ex + .02 * Math.cos(a), E[1] + ey * .95 * Math.sin(a), .1]; } });
-      line([.52, -.33, .08], [.4, -.27, .06], .6);                                                                                 // pylon
+    plane() {                                                       // a flat side silhouette of an airliner: one outline, an even grid inside
+      const B = (a, b, c, d, k = 14) => Array.from({ length: k }, (_, i) => bez(a, b, c, d)((i + 1) / k));
+      const body = [[1.85, -.08], ...B([1.85, -.08], [1.83, .13], [1.55, .27], [1.1, .27]), [-.85, .27],                 // nose, roof
+        [-1.5, 1.02], [-1.78, 1.02], [-1.8, .4], [-1.86, .22],                                            // fin, tail cone
+        ...B([-1.86, .22], [-1.4, -.06], [-1, -.25], [-.6, -.27]), [-.45, -.27], [-.86, -.39], [-.74, -.43], [.5, -.3], [.6, -.27],   // belly, wing
+        [1.15, -.27], ...B([1.15, -.27], [1.6, -.26], [1.82, -.2], [1.85, -.08])];
+      const eng = Array.from({ length: 40 }, (_, i) => { const a = i / 40 * TAU, c = Math.cos(a); return [.55 + .36 * Math.sign(c) * Math.abs(c) ** .25, -.58 + .12 * Math.sin(a)]; });
+      const inside = (P, x, y) => { let o = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [c, d] = P[j];
+        if ((b > y) !== (d > y) && x < (c - a) * (y - b) / (d - b) + a) o = !o; } return o; };
+      const area = P => Math.abs(P.reduce((s, [a, b], i) => { const [c, d] = P[(i + 1) % P.length]; return s + a * d - b * c; }, 0) / 2);
+      const grid = (P, keep = () => true) => { const cache = {}; return (i, n) => {                                     // hexagonal grid with about n points
+        if (!cache[n]) { const xs = P.map(q => q[0]), ys = P.map(q => q[1]);
+          const lay = sp => { const g = []; for (let y = Math.min(...ys) + sp / 2, r = 0; y < Math.max(...ys); y += sp * .866, r++)
+            for (let x = Math.min(...xs) + (r % 2 ? sp / 2 : 0); x < Math.max(...xs); x += sp) if (inside(P, x, y) && keep(x, y)) g.push([x, y, 0]); return g; };
+          let sp = Math.sqrt(area(P) / n * .87), g = lay(sp); sp *= Math.sqrt(Math.max(1, g.length) / n); g = lay(sp);   // second pass fits the kept part
+          cache[n] = g.length ? g : [[0, 0, 0]]; }
+        const g = cache[n]; return g[Math.min(g.length - 1, Math.floor(i * g.length / n))]; }; };
+      const edge = P => { const L = [0]; P.forEach((q, i) => L.push(L[i] + dist(q, P[(i + 1) % P.length])));
+        return (i, n) => { const d = (i + .5) / n * L[P.length]; let k = 0; while (L[k + 1] < d) k++;
+          return [...lerp(P[k], P[(k + 1) % P.length], (d - L[k]) / (L[k + 1] - L[k])), 0]; }; };
+      const fin = (x, y) => x < -.9 && y > .3;
+      const out = [
+        { w: 5.2, c: SOFT, p: 0, at: grid(body, (x, y) => !fin(x, y)) }, { w: .9, c: CLAY, p: 0, at: grid(body, fin) },
+        { w: 3.2, c: INK, p: 0, at: edge(body) }, { w: .45, c: SOFT, p: 0, at: grid(eng) }, { w: 1.1, c: INK, p: 0, at: edge(eng) },
+        { w: .4, c: CLAY, p: 0, at: (i, n) => [.91, -.58 + .11 * Math.cos(i / n * TAU), 0] },                                      // intake
+        { w: .5, c: INK, p: 0, at: (i, n) => { const k = i % 19, a = i / n * TAU * 7; return [-.7 + k * .095 + .013 * Math.cos(a), .08 + .013 * Math.sin(a), 0]; } },   // windows
+        tube([1.4, .15, 0], [1.6, .1, 0], .006, INK, 0, 1.4), tube([.5, -.46, 0], [.42, -.3, 0], .005, INK, 0, 1.6)                 // cockpit, pylon
+      ];
       out.forEach(o => { const f = o.at; o.at = (i, n) => { const q = f(i, n); return [q[0] * .92 + .05, q[1] * .92 + .2, q[2]]; }; });
       return out;
     }
@@ -124,7 +130,7 @@
     const p = SHAPE[0].pos; let r = 7;                       // shuffle once, so continents dissolve evenly
     for (let i = DOTS - 1; i > 0; i--) { r = (r * 16807) % 2147483647; const j = r % (i + 1);
       for (let k = 0; k < 3; k++) { const t = p[i * 3 + k]; p[i * 3 + k] = p[j * 3 + k]; p[j * 3 + k] = t; } }
-    const POSE = [[0, 0, 0], [.14, -.62, 0], [.08, -.3, 0], [.1, -.32, .1]];   // resting rotation of each shape
+    const POSE = [[0, 0, 0], [.14, -.62, 0], [.08, -.3, 0], [0, 0, .05]];   // resting rotation of each shape
     const dotGeo = new THREE.BufferGeometry();
     const ATTR = SHAPE.map(s => [new THREE.BufferAttribute(s.pos, 3), new THREE.BufferAttribute(s.col, 1), new THREE.BufferAttribute(s.wheel, 1)]);   // one GPU copy per shape
     const setShape = (k, i) => ['pos', 'col', 'wheel'].forEach((key, n) =>
@@ -157,7 +163,8 @@
     const pose = (m, i, now, globeM, aim) => {
       if (i === 0) return m.copy(globeM);
       const s = now / 1000, q = POSE[i];
-      eul.set(q[0] + aim.y * .35 + Math.sin(s * .9) * .04, q[1] + aim.x * .7 + Math.sin(s * .6) * .16, q[2] + Math.sin(s * .8) * (i === 3 ? .07 : .02));
+      const sway = i === 3 ? .25 : 1;                          // the plane is flat: keep it facing the viewer
+      eul.set(q[0] + aim.y * .35 * sway + Math.sin(s * .9) * .04 * sway, q[1] + aim.x * .7 * sway + Math.sin(s * .6) * .16 * sway, q[2] + Math.sin(s * .8) * (i === 3 ? .07 : .02));
       m.makeRotationFromEuler(eul); m.elements[13] = Math.sin(s * 1.3) * (i === 3 ? .1 : .03); return m;
     };
     return { points, U, setShape, pose, count: SHAPE.length };
