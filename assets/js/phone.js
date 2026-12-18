@@ -95,6 +95,7 @@ if (MOBILE) (() => {
     trip.add(new T.Mesh(tube, mat));
     const ballAt = (v, r, m) => { const b = new T.Mesh(new T.SphereGeometry(r, 16, 12), m); b.position.copy(v); trip.add(b); return b; };
     ballAt(A.clone().multiplyScalar(R * 1.01), .075, mat); const end = ballAt(B.clone().multiplyScalar(R * 1.01), .075, mat), light = ballAt(A, .1, new T.MeshBasicMaterial({ color: '#FFE3D2' }));
+    const plane = window.routePlane(T); trip.add(plane);   // the dot becomes a plane over the ocean
 
     const slots = [$('#slotHero'), $('#slotOrigins')].map(el => ({ el, cv: $('canvas', el), seen: false }));
     slots.forEach(s => { s.cx = s.cv.getContext('2d'); new IntersectionObserver(e => s.seen = e[e.length - 1].isIntersecting).observe(s.el); });
@@ -132,7 +133,7 @@ if (MOBILE) (() => {
         tilt.rotation.x = (-2 + 24 * route) * D; spin.rotation.y = -Math.PI / 2 - (-35 + 23 * route) * D;
         tilt.updateMatrix(); spin.updateMatrix(); globeM.multiplyMatrices(tilt.matrix, spin.matrix);
         HD.setShape(0, 0); HD.setShape(1, 0); U.uA.value.copy(globeM); U.uB.value.copy(globeM); U.uMix.value = 0; U.uPx.value = 330 * dpr; U.uDot.value.copy(COL.nightDot); ballMat.color.copy(COL.nightBall);
-        tube.setDrawRange(0, Math.floor(tube.index.count * route / 6) * 6); light.visible = route > .01 && route < .99; light.position.copy(curve.getPoint(route)); end.visible = route > .97;
+        tube.setDrawRange(0, Math.floor(tube.index.count * route / 6) * 6); light.visible = route > .01 && route < .99; light.position.copy(curve.getPoint(route)); light.scale.setScalar(Math.max(1 - (light.visible ? plane.fly(curve, route, .42) : 0), .001)); if (!light.visible) plane.visible = false; end.visible = route > .97;
         km.textContent = Math.round(7400 * route).toLocaleString('en-US') + ' km';
         draw(slots[1]);
         if (slots[0].back) { HD.setShape(0, slots[0].back[0]); HD.setShape(1, slots[0].back[1]); }   // hand the dots back to the hero

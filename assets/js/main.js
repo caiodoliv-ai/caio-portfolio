@@ -118,7 +118,7 @@ for (let i = 0; i < LAND.length; i += 6) {
   const lat = parseInt(LAND.slice(i, i + 3), 36) / 10 - 90, lon = parseInt(LAND.slice(i + 3, i + 6), 36) / 10 - 180;
   const v = ll(lat, lon, R * 1.002); pts.push(v.x, v.y, v.z);
 }
-/* The same dots tell the hero story: globe → BMX → pen → paper plane → globe (see assets/js/hero-shapes.js) */
+/* The same dots tell the hero story: globe → BMX → pen → airliner → globe (see assets/js/hero-shapes.js) */
 const HD = window.heroDots(pts, 3, COL), U = HD.U; root.add(HD.points);
 
 const CITY = { JPA: [-7.12, -34.86], VRN: [45.40, 10.89] };
@@ -142,6 +142,7 @@ const glowTex = (() => { const c = document.createElement('canvas'); c.width = c
   x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
 const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false }));
 glow.scale.set(.6, .6, 1); comet.add(glow);
+const plane = window.routePlane(THREE); spin.add(plane);   // the dot becomes a plane over the ocean
 
 /* state driven by scroll */
 const S = { x: .5, y: 0, scale: 1.2, lon: -18, lat: 12, idle: 1, dark: 0, route: 0, op: 1, labels: 0 };
@@ -326,7 +327,9 @@ function frame(now) {
 
   routeGeo.setDrawRange(0, Math.floor(routeGeo.index.count * S.route / 6) * 6);
   comet.visible = S.route > .005 && S.route < .995;
-  if (comet.visible) { comet.position.copy(curve.getPoint(S.route)); glow.scale.setScalar(.5 + Math.sin(now / 160) * .08); }
+  if (comet.visible) { const f = plane.fly(curve, S.route, .36); comet.position.copy(curve.getPoint(S.route));
+    comet.children[0].scale.setScalar(Math.max(1 - f, .001)); glow.scale.setScalar((.5 + Math.sin(now / 160) * .08) * (1 - f * .35)); }
+  else plane.visible = false;
   markers.JPA.visible = markers.VRN.visible = S.labels > .2;
 
   const o = {};

@@ -1,4 +1,4 @@
-/* Hero story shapes: the globe's dots regroup into a BMX bike, a pen nib and a paper plane.
+/* Hero story shapes: the globe's dots regroup into a BMX bike, a pen nib and an airliner.
    window.heroShape(name, n) → { pos, col, wheel } for exactly n dots. Plain geometry, no dependencies.
    col: 0 ink · 1 clay · 2 soft. wheel: 0 fixed · 1 rear wheel · 2 front wheel · 3 crank (they turn). */
 (() => {
@@ -74,16 +74,29 @@
         out.push(path(t => { const k = t * 4, s = .09, e = [[-s, -s], [s, -s], [s, s], [-s, s], [-s, -s]], i = Math.min(3, Math.floor(k)), g = lerp(e[i], e[i + 1], k - i); return [p[0] + g[0], p[1] + g[1]]; }, .7, .008, INK)); });
       return out;
     },
-    plane() {
-      const N = [1.95, 0, 0], L = [-1.35, .34, 1.45], Rr = [-1.35, .34, -1.45], FL = [-1.2, .2, .2], FR = [-1.2, .2, -.2], K = [-1.0, -.62, 0], out = [];
-      out.push(face(N, L, FL, SOFT, 1), face(N, Rr, FR, SOFT, 1), face(N, FL, K, CLAY, 1.5), face(N, FR, K, CLAY, 1.2));
-      [[N, L], [N, Rr], [L, FL], [Rr, FR], [N, FL], [N, FR]].forEach(e => out.push(tube(...e, .014, INK, 0, 1.7)));
-      [[N, K], [K, FL], [K, FR]].forEach(e => out.push(tube(...e, .014, CLAY, 0, 1.7)));
-      out.forEach(o => { const f = o.at; o.at = (i, n) => { const q = f(i, n); return [q[0] * .92 + .1, q[1] * .92 + .42, q[2] * .92]; }; });
-      const C = [[-.85, -.02], [-1.5, -.3], [-1.72, -.85], [-1.15, -1.3], [-.4, -1.15], [-.12, -.75], [-.42, -.55], [-.62, -.9], [-.2, -1.45], [.9, -1.75]];   // looping dashed trail
-      const trail = t => { const k = t * (C.length - 1), i = Math.min(C.length - 2, Math.floor(k)), u = k - i, g = j => C[Math.max(0, Math.min(C.length - 1, j))];
-        return [0, 1].map(d => { const [a, b, c, e] = [g(i - 1)[d], g(i)[d], g(i + 1)[d], g(i + 2)[d]]; return b + .5 * u * (c - a + u * (2 * a - 5 * b + 4 * c - e + u * (3 * (b - c) + e - a))); }); };
-      out.push(path(t => { const D = 34, k = Math.floor(t * D); return trail((k + (t * D - k) * .55) / D); }, 4, .012, CLAY));
+    plane() {                                                       // a clean side profile of an airliner, nose to +x
+      const X0 = -1.8, X1 = 1.82, NB = 1.15, TB = -.9, TIP = -.1, out = [];
+      const nose = x => Math.sqrt(Math.max(0, 1 - ((x - NB) / (X1 - NB)) ** 2));
+      const top = x => x > NB ? TIP + (.28 - TIP) * nose(x) ** .6 : x < TB ? .28 + .08 * ((TB - x) / (TB - X0)) : .28;
+      const bot = x => x > NB ? TIP + (-.28 - TIP) * nose(x) ** 1.15 : x < TB ? -.28 + .5 * ((TB - x) / (TB - X0)) ** 1.3 : -.28;
+      const fr = v => v - Math.floor(v), line = (a, b, w = 1.2) => out.push(tube(a, b, .009, INK, 0, w));
+      [top, bot].forEach(f => out.push(path(t => { const x = X0 + (X1 - X0) * t; return [x, f(x), 0]; }, 3.6, .008, INK)));          // outline
+      line([X0, bot(X0), 0], [X0, top(X0), 0]);
+      out.push({ w: 6, c: SOFT, p: 0, at: (i, n) => { const x = X0 + .05 + (X1 - X0 - .1) * fr(i * .61803 + .3), y = bot(x) + (top(x) - bot(x)) * (.1 + .8 * fr(i * .75488 + .1));
+        return [x, y, (fr(i * .56984) - .5) * .24]; } });                                                                        // fuselage
+      out.push({ w: .9, c: INK, p: 0, at: (i, n) => { const k = i % 26, t = i / n * TAU * 3; return [-.85 + k * .075 + .014 * Math.cos(t), .1 + .02 * Math.sin(t), .02]; } });   // windows
+      line([1.4, .14, .02], [1.6, .08, .02]);                                                                                  // cockpit
+      const fin = [[-.95, .28, 0], [-1.58, 1.04, 0], [-1.86, 1.04, 0], [-1.78, .35, 0]];
+      out.push(face(fin[0], fin[1], fin[3], CLAY, 2), face(fin[1], fin[2], fin[3], CLAY, 2));                                    // tail fin
+      [[0, 1], [1, 2], [2, 3]].forEach(([i, j]) => line(fin[i], fin[j]));
+      line([-1.42, .34, .05], [-1.95, .42, .05], 1.4);                                                                          // tailplane
+      const W = [[.55, -.16, .05], [-.62, -.22, .05], [-.74, -.3, .05], [.4, -.27, .05]];                                         // wing
+      out.push(face(W[0], W[1], W[3], SOFT, 2), face(W[1], W[2], W[3], SOFT, 2)); [[0, 1], [1, 2], [2, 3], [3, 0]].forEach(([i, j]) => line(W[i], W[j], 1));
+      const E = [.5, -.41], ex = .36, ey = .11;                                                                                    // engine
+      out.push(path(t => { const a = t * TAU, c = Math.cos(a); return [E[0] + ex * Math.sign(c) * Math.abs(c) ** .3, E[1] + ey * Math.sin(a), .1]; }, 3.4, .007, INK));
+      out.push({ w: .5, c: CLAY, p: 0, at: (i, n) => { const a = i / n * TAU; return [E[0] + ex + .02 * Math.cos(a), E[1] + ey * .95 * Math.sin(a), .1]; } });
+      line([.52, -.33, .08], [.4, -.27, .06], .6);                                                                                 // pylon
+      out.forEach(o => { const f = o.at; o.at = (i, n) => { const q = f(i, n); return [q[0] * .92 + .05, q[1] * .92 + .2, q[2]]; }; });
       return out;
     }
   };
@@ -111,7 +124,7 @@
     const p = SHAPE[0].pos; let r = 7;                       // shuffle once, so continents dissolve evenly
     for (let i = DOTS - 1; i > 0; i--) { r = (r * 16807) % 2147483647; const j = r % (i + 1);
       for (let k = 0; k < 3; k++) { const t = p[i * 3 + k]; p[i * 3 + k] = p[j * 3 + k]; p[j * 3 + k] = t; } }
-    const POSE = [[0, 0, 0], [.14, -.62, 0], [.08, -.3, 0], [.5, -.45, .3]];   // resting rotation of each shape
+    const POSE = [[0, 0, 0], [.14, -.62, 0], [.08, -.3, 0], [.1, -.32, .1]];   // resting rotation of each shape
     const dotGeo = new THREE.BufferGeometry();
     const ATTR = SHAPE.map(s => [new THREE.BufferAttribute(s.pos, 3), new THREE.BufferAttribute(s.col, 1), new THREE.BufferAttribute(s.wheel, 1)]);   // one GPU copy per shape
     const setShape = (k, i) => ['pos', 'col', 'wheel'].forEach((key, n) =>
@@ -148,6 +161,27 @@
       m.makeRotationFromEuler(eul); m.elements[13] = Math.sin(s * 1.3) * (i === 3 ? .1 : .03); return m;
     };
     return { points, U, setShape, pose, count: SHAPE.length };
+  };
+
+  /* ---------- the route marker: a dot that turns into a plane over the ocean ----------
+     planeMix(u): 0 = dot, 1 = plane, along the route João Pessoa (u = 0) → Verona (u = 1).
+     routePlane(THREE): a flat top-view plane; .fly(curve, u, size) lays it on the route, nose forward. */
+  const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  window.planeMix = u => smooth(.06, .16, u) * (1 - smooth(.88, .97, u));
+  window.routePlane = (THREE, color = 0xFFE3D2) => {
+    const top = [[.5, 0], [.47, .03], [.41, .052], [.1, .056], [-.13, .46], [-.21, .46], [-.07, .056], [-.33, .05], [-.41, .19], [-.47, .19], [-.44, .03], [-.5, .012]];
+    const pts = top.concat(top.slice(1).reverse().map(([x, y]) => [x, -y])), shape = new THREE.Shape();
+    pts.forEach(([x, y], i) => i ? shape.lineTo(x, y) : shape.moveTo(x, y));
+    const g = new THREE.Group(), mesh = new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }));
+    g.add(mesh); g.visible = false;
+    const m = new THREE.Matrix4(), N = new THREE.Vector3(), F = new THREE.Vector3(), S = new THREE.Vector3();
+    g.fly = (curve, u, size) => {
+      const f = window.planeMix(u); g.visible = f > .01; if (!g.visible) return f;
+      const p = curve.getPoint(u); N.copy(p).normalize(); F.copy(curve.getTangent(u)); F.addScaledVector(N, -F.dot(N)).normalize(); S.crossVectors(N, F);
+      m.makeBasis(F, S, N); g.quaternion.setFromRotationMatrix(m); g.position.copy(p).addScaledVector(N, .02);
+      g.scale.setScalar(Math.max(f, .001) * size); return f;
+    };
+    return g;
   };
 
   /* ---------- the story: captions, chapter buttons, pause, and which shape comes next ----------
