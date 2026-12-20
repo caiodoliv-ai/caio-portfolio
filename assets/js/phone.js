@@ -48,6 +48,7 @@ if (MOBILE) (() => {
   line.style.strokeDasharray = L;
   const cps = [.08, .47, .83].map((f, i) => { const p = line.getPointAtLength(f * L);
     return BMX.checkpoint($('#checkpoints'), p, i); });
+  const b3 = window.BMX3D && BMX3D.mount(view, line);   // dotted 3D track; the SVG stays as fallback
   let ride = 0, rideTo = 0, route = 0, routeTo = 0;
   const read = () => {
     const H = innerHeight, band = 56 + view.offsetHeight, mid = band + (H - band) * .4;
@@ -64,7 +65,7 @@ if (MOBILE) (() => {
   const drawRide = () => {
     const l = ride * L, a = line.getPointAtLength(l), b = line.getPointAtLength(Math.min(l + 2, L)), k = svg.clientHeight / 250, w = view.clientWidth;
     rider.setAttribute('transform', `translate(${a.x} ${a.y}) rotate(${Math.atan2(b.y - a.y, b.x - a.x) * 57.2958})`);
-    line.style.strokeDashoffset = L - l; BMX.spin(l);
+    line.style.strokeDashoffset = L - l; BMX.spin(l); if (b3) b3.set(ride);
     svg.style.transform = `translate3d(${clamp(w * .42 - a.x * k, w - 1200 * k, 0)}px,0,0)`;
   };
   addEventListener('scroll', read, { passive: true }); addEventListener('resize', read);

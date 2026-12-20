@@ -195,7 +195,7 @@ mm.add('(min-width: 901px)', () => {
   const draw = () => {
     const l = st.p * L, a = path.getPointAtLength(l), b = path.getPointAtLength(Math.min(l + 2, L));
     rider.setAttribute('transform', `translate(${a.x} ${a.y}) rotate(${Math.atan2(b.y - a.y, b.x - a.x) / D})`);
-    path.style.strokeDashoffset = L - l; BMX.spin(l);
+    path.style.strokeDashoffset = L - l; BMX.spin(l); if (b3) b3.set(st.p);
     show(st.p < .4 ? 0 : st.p < .76 ? 1 : 2);
     if (isMobile()) {   // camera follows the rider
       const s = svg.getBoundingClientRect().width / 1200, vw = view.clientWidth;
@@ -203,6 +203,7 @@ mm.add('(min-width: 901px)', () => {
       svg.style.transform = `translateX(${x}px)`;
     } else svg.style.transform = '';
   };
+  const b3 = window.BMX3D && BMX3D.mount(view, path);   // dotted 3D track; the SVG stays as fallback
   show(0); draw();
   gsap.to(st, { p: 1, ease: 'none', onUpdate: draw,
     scrollTrigger: { trigger: '#lead', start: 'top top', end: () => isMobile() ? '+=300%' : '+=200%', pin: true, scrub: .6, invalidateOnRefresh: true, onRefresh: draw,

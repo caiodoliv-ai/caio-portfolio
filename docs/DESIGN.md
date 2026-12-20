@@ -67,6 +67,7 @@ All three load from Google Fonts. If they fail, the stack falls back to Georgia 
 
 - Self-drawn SVG only (monogram, rider, track, radar). No stock icons.
 - **Dot language.** Illustrations speak the hero's language: round dots, not solid strokes. The BMX scene uses dotted strokes (`stroke-dasharray: 0 N` with round caps) for the track, rider and flags, a dot grid for the ground, and the clay dots revealed behind the rider. Neutral dots `#BDB4A5`, accent `--clay`, ink for the wheels.
+- **3D BMX track** (`assets/js/bmx-3d.js`): where WebGL works, the SVG is replaced by a dotted three.js scene built from the same track profile: extruded dotted track with side walls, gates at the three checkpoints, dot-grid ground, the hero's dotted BMX with a dotted rider. Scroll moves the rider, turns the wheels, colours the ridden dots clay and swings the camera. The SVG remains the fallback.
 - Photos to add: portrait (warm natural light, 4:5) and optionally a BMX race photo.
 - No company logos.
 
