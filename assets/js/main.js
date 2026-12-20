@@ -181,7 +181,7 @@ mm.add('(min-width: 901px)', () => {
   const cpG = document.getElementById('checkpoints');
   CP.forEach((f, i) => {
     const p = path.getPointAtLength(f * L);
-    cpG.insertAdjacentHTML('beforeend', `<g transform="translate(${p.x} ${p.y + 34})"><circle r="15" fill="#F4F1EA" stroke="#C8643B" stroke-width="2" id="cp${i}"/><text y="4.5" fill="#C8643B">0${i + 1}</text></g>`);
+    BMX.checkpoint(cpG, p, i).id = 'cp' + i;
   });
   path.style.strokeDasharray = L; path.style.strokeDashoffset = L;
   let cur = -1;
@@ -189,13 +189,13 @@ mm.add('(min-width: 901px)', () => {
     if (k === cur) return; cur = k;
     prs.forEach((p, i) => gsap.to(p, { autoAlpha: i === k ? 1 : 0, y: i === k ? 0 : (i < k ? -16 : 16), duration: .45, ease: 'power2.out' }));
     dots.forEach((d, i) => d.classList.toggle('on', i <= k));
-    CP.forEach((_, i) => document.getElementById('cp' + i).setAttribute('fill', i <= k ? '#C8643B' : '#F4F1EA'));
+    CP.forEach((_, i) => document.getElementById('cp' + i).classList.toggle('on', i <= k));
   };
   const st = { p: 0 };
   const draw = () => {
     const l = st.p * L, a = path.getPointAtLength(l), b = path.getPointAtLength(Math.min(l + 2, L));
     rider.setAttribute('transform', `translate(${a.x} ${a.y}) rotate(${Math.atan2(b.y - a.y, b.x - a.x) / D})`);
-    path.style.strokeDashoffset = L - l;
+    path.style.strokeDashoffset = L - l; BMX.spin(l);
     show(st.p < .4 ? 0 : st.p < .76 ? 1 : 2);
     if (isMobile()) {   // camera follows the rider
       const s = svg.getBoundingClientRect().width / 1200, vw = view.clientWidth;

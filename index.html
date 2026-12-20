@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/main.css?v=202612201945">
+<link rel="stylesheet" href="assets/css/main.css?v=202612202015">
 </head>
 <body>
 
@@ -240,19 +240,31 @@
     </div>
   </div>
   <div class="wrap bmx-view" id="bmxView">
+    <!-- Drawn in the hero's dot language: dotted track, dotted ground, dotted rider.
+         #trackLine lives in a mask: scripts grow it to reveal the clay dots behind the rider. -->
     <svg class="track-svg" id="trackSvg" viewBox="0 0 1200 250" aria-hidden="true">
-      <path d="M0,70 L110,70 C170,70 190,200 270,200 L360,200 C392,200 404,140 436,140 C468,140 480,200 512,200 L600,200 C634,200 646,128 686,128 C726,128 738,200 772,200 L860,200 C892,200 904,150 936,150 C968,150 980,200 1012,200 L1200,200" fill="none" stroke="#DDD6C8" stroke-width="14" stroke-linecap="round"/>
-      <path id="trackLine" d="M0,70 L110,70 C170,70 190,200 270,200 L360,200 C392,200 404,140 436,140 C468,140 480,200 512,200 L600,200 C634,200 646,128 686,128 C726,128 738,200 772,200 L860,200 C892,200 904,150 936,150 C968,150 980,200 1012,200 L1200,200" fill="none" stroke="#C8643B" stroke-width="3.5" stroke-linecap="round"/>
-      <g stroke="#1F1E1B" stroke-width="3" stroke-linecap="round"><path d="M104 70V12M104 12h14v28h-14"/></g>
-      <rect x="105" y="13" width="12" height="26" fill="#F2C94C"/>
-      <g transform="translate(1160 200)"><path d="M0 0V-78" stroke="#1F1E1B" stroke-width="3"/><path d="M0-78h30v20H0z" fill="#1F1E1B"/><path d="M0-78h10v10H0zM20-78h10v10H20zM10-68h10v10H10z" fill="#F4F1EA"/></g>
-      <g id="checkpoints" font-family="JetBrains Mono,monospace" font-size="13" font-weight="600" text-anchor="middle"></g>
+      <defs>
+        <pattern id="bmxGrid" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.15" fill="#CFC6B6"/></pattern>
+        <linearGradient id="bmxFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <mask id="bmxGround" maskUnits="userSpaceOnUse" x="0" y="60" width="1200" height="200"><rect x="0" y="60" width="1200" height="200" fill="url(#bmxFade)"/></mask>
+        <mask id="bmxDone" maskUnits="userSpaceOnUse" x="-20" y="40" width="1240" height="200">
+          <path id="trackLine" d="M0,70 L110,70 C170,70 190,200 270,200 L360,200 C392,200 404,140 436,140 C468,140 480,200 512,200 L600,200 C634,200 646,128 686,128 C726,128 738,200 772,200 L860,200 C892,200 904,150 936,150 C968,150 980,200 1012,200 L1200,200" fill="none" stroke="#fff" stroke-width="26" stroke-linecap="round"/>
+        </mask>
+      </defs>
+      <path class="bmx-ground" d="M0,70 L110,70 C170,70 190,200 270,200 L360,200 C392,200 404,140 436,140 C468,140 480,200 512,200 L600,200 C634,200 646,128 686,128 C726,128 738,200 772,200 L860,200 C892,200 904,150 936,150 C968,150 980,200 1012,200 L1200,200 L1200,250 L0,250 Z" fill="url(#bmxGrid)" mask="url(#bmxGround)"/>
+      <path class="bmx-dots" d="M0,70 L110,70 C170,70 190,200 270,200 L360,200 C392,200 404,140 436,140 C468,140 480,200 512,200 L600,200 C634,200 646,128 686,128 C726,128 738,200 772,200 L860,200 C892,200 904,150 936,150 C968,150 980,200 1012,200 L1200,200"/>
+      <path class="bmx-dots done" d="M0,70 L110,70 C170,70 190,200 270,200 L360,200 C392,200 404,140 436,140 C468,140 480,200 512,200 L600,200 C634,200 646,128 686,128 C726,128 738,200 772,200 L860,200 C892,200 904,150 936,150 C968,150 980,200 1012,200 L1200,200" mask="url(#bmxDone)"/>
+      <g class="bmx-flag"><path class="dl" d="M104 70V8"/><circle cx="118" cy="14" r="3.2"/><circle cx="118" cy="24" r="3.2"/><circle cx="126" cy="19" r="3.2"/></g>
+      <g class="bmx-flag fin" transform="translate(1160 200)"><path class="dl" d="M0 0V-82"/><g class="chk"><circle cx="8" cy="-76" r="3.2"/><circle cx="24" cy="-76" r="3.2"/><circle cx="16" cy="-68" r="3.2"/><circle cx="32" cy="-68" r="3.2"/><circle cx="8" cy="-60" r="3.2"/><circle cx="24" cy="-60" r="3.2"/></g></g>
+      <g id="checkpoints" font-family="JetBrains Mono,monospace" font-size="12" font-weight="600" text-anchor="middle"></g>
       <g id="rider" transform="translate(30 70)">
-        <g transform="translate(0,-26)" fill="none" stroke="#1F1E1B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="-15" cy="14" r="11"/><circle cx="17" cy="14" r="11"/>
-          <path d="M-15 14l10-14h18l4 14M-5 0l-3-6M13 0l2-8h6"/>
-          <path d="M-2-6l10-20 10 10" stroke="#C8643B" stroke-width="5"/>
-          <circle cx="10" cy="-34" r="7" fill="#C8643B" stroke="none"/>
+        <g class="bmx-rider" transform="translate(0,-33) scale(1.3)">
+          <g id="wheelR"><circle class="dl ink" cx="-15" cy="14" r="11"/><path class="dl soft" d="M-15 6v16M-23 14h16"/></g>
+          <g id="wheelF"><circle class="dl ink" cx="17" cy="14" r="11"/><path class="dl soft" d="M17 6v16M9 14h16"/></g>
+          <circle class="hub" cx="-15" cy="14" r="2.2"/><circle class="hub" cx="17" cy="14" r="2.2"/>
+          <path class="dl clay" d="M-15 14l10-14h18l4 14M-5 0l-3-6M13 0l2-8h6"/>
+          <path class="dl ink" d="M-2-6l10-20 10 10"/>
+          <circle class="head" cx="10" cy="-34" r="6"/>
         </g>
       </g>
     </svg>
@@ -376,9 +388,10 @@
 <script src="assets/js/vendor/lenis.min.js"></script>
 <script src="assets/js/vendor/three.min.js"></script>
 <script src="assets/js/globe-data.js"></script>
-<script src="assets/js/hero-shapes.js?v=202612201945"></script>
-<script src="assets/js/main.js?v=202612201945"></script>
-<script src="assets/js/phone.js?v=202612201945"></script>
-<script src="assets/js/hover.js?v=202612201945"></script>
+<script src="assets/js/bmx-track.js?v=202612202015"></script>
+<script src="assets/js/hero-shapes.js?v=202612202015"></script>
+<script src="assets/js/main.js?v=202612202015"></script>
+<script src="assets/js/phone.js?v=202612202015"></script>
+<script src="assets/js/hover.js?v=202612202015"></script>
 </body>
 </html>

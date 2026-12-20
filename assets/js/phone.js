@@ -47,8 +47,7 @@ if (MOBILE) (() => {
   const line = $('#trackLine'), rider = $('#rider'), svg = $('#trackSvg'), view = $('#bmxView'), prs = $$('.pr'), steps = $$('.o-step'), L = line.getTotalLength();
   line.style.strokeDasharray = L;
   const cps = [.08, .47, .83].map((f, i) => { const p = line.getPointAtLength(f * L);
-    $('#checkpoints').insertAdjacentHTML('beforeend', `<g transform="translate(${p.x} ${p.y + 34})"><circle r="15" fill="#F4F1EA" stroke="#C8643B" stroke-width="2"/><text y="4.5" fill="#C8643B">0${i + 1}</text></g>`);
-    return $('#checkpoints').lastElementChild; });
+    return BMX.checkpoint($('#checkpoints'), p, i); });
   let ride = 0, rideTo = 0, route = 0, routeTo = 0;
   const read = () => {
     const H = innerHeight, band = 56 + view.offsetHeight, mid = band + (H - band) * .4;
@@ -56,7 +55,7 @@ if (MOBILE) (() => {
     const c = prs.map(p => { const r = p.getBoundingClientRect(); return r.top + r.height / 2; });
     rideTo = c[0] > mid ? clamp(1 - (c[0] - mid) / (H * .4)) * .08 : c[1] > mid ? .08 + (mid - c[0]) / (c[1] - c[0]) * .39 : c[2] > mid ? .47 + (mid - c[1]) / (c[2] - c[1]) * .36 : .83 + clamp((mid - c[2]) / 160) * .17;
     const on = rideTo < .28 ? 0 : rideTo < .66 ? 1 : 2; prs.forEach((p, i) => p.classList.toggle('now-on', i === on));
-    cps.forEach((g, i) => { const go = rideTo >= [.06, .45, .81][i]; g.firstElementChild.setAttribute('fill', go ? '#C8643B' : '#F4F1EA'); g.lastElementChild.setAttribute('fill', go ? '#F4F1EA' : '#C8643B'); });
+    cps.forEach((g, i) => { const go = rideTo >= [.06, .45, .81][i]; g.classList.toggle('on', go); });
     // origins: the route is drawn between the first and the last text
     const top = $('#slotOrigins').getBoundingClientRect().bottom, s = steps.map(e => { const r = e.getBoundingClientRect(); return r.top + r.height / 2 - (Math.max(top, 0) + H) / 2; });
     routeTo = clamp(-s[0] / (s[2] - s[0] || 1) * 1.15 - .1);
@@ -65,7 +64,7 @@ if (MOBILE) (() => {
   const drawRide = () => {
     const l = ride * L, a = line.getPointAtLength(l), b = line.getPointAtLength(Math.min(l + 2, L)), k = svg.clientHeight / 250, w = view.clientWidth;
     rider.setAttribute('transform', `translate(${a.x} ${a.y}) rotate(${Math.atan2(b.y - a.y, b.x - a.x) * 57.2958})`);
-    line.style.strokeDashoffset = L - l;
+    line.style.strokeDashoffset = L - l; BMX.spin(l);
     svg.style.transform = `translate3d(${clamp(w * .42 - a.x * k, w - 1200 * k, 0)}px,0,0)`;
   };
   addEventListener('scroll', read, { passive: true }); addEventListener('resize', read);

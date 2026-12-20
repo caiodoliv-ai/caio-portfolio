@@ -66,6 +66,7 @@ All three load from Google Fonts. If they fail, the stack falls back to Georgia 
 ## Imagery
 
 - Self-drawn SVG only (monogram, rider, track, radar). No stock icons.
+- **Dot language.** Illustrations speak the hero's language: round dots, not solid strokes. The BMX scene uses dotted strokes (`stroke-dasharray: 0 N` with round caps) for the track, rider and flags, a dot grid for the ground, and the clay dots revealed behind the rider. Neutral dots `#BDB4A5`, accent `--clay`, ink for the wheels.
 - Photos to add: portrait (warm natural light, 4:5) and optionally a BMX race photo.
 - No company logos.
 
