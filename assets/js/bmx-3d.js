@@ -110,7 +110,6 @@ window.BMX3D = (() => {
     seg(hip, sh2, .24, CLAY, 180);                       // jersey
     seg([sh2[0] + .06, sh2[1] + .04, 0], [.34, 2.02, 0], .07, INK, 18);
     ball([.42, 2.22, 0], .26, CLAY, 160);                // helmet
-    seg([.5, 2.16, 0], [.78, 2.08, 0], .05, INK, 16);    // visor
     const rider = cloud(bike, true);
     rider.scale.setScalar(BIKE);
     const LIFT = 1.6;                                    // wheels touch the track

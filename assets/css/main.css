@@ -311,6 +311,7 @@
   /* career pin must fit one screen: centre it and compact it on short desktop screens */
   @media (min-width:901px){
     .anim .path{height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;padding:76px 0 3vh}
+    .anim .path>.wrap{width:100%}
   }
   @media (min-width:901px) and (max-height:880px){
     .path-head h2{font-size:clamp(38px,7.4vh,64px)}
