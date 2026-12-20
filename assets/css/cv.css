@@ -12,6 +12,7 @@
 .cv-photo{width:104px;height:104px;border-radius:50%;object-fit:cover;object-position:50% 18%;flex:none}
 .cv-id{flex:1;min-width:0}
 .cv-head h1{font-size:clamp(44px,6vw,72px);line-height:1}
+.cv-head h1 .nw{white-space:nowrap}
 .cv-role{font:500 15px var(--sans);color:var(--ink-2);margin-top:10px}
 .cv-contact{list-style:none;font:500 13px var(--mono);color:var(--ink-2);text-align:right;display:grid;gap:4px}
 .cv-contact a{border-bottom:1px solid var(--line)}
