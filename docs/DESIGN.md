@@ -51,7 +51,8 @@ All three load from Google Fonts. If they fail, the stack falls back to Georgia 
 - **Principle** (`.pr`) — number, "On the track" line, "At work" line.
 - **Signal** (`.sig`) — category, title, one line, optional link.
 - **Placeholder** (`.ph`) — dashed accent box. Must not reach production.
-- **Buttons** — `.btn.clay` (primary), `.btn.line` (secondary), pill-shaped.
+- **Buttons** — `.btn.clay` (primary), `.btn.line` (secondary), pill-shaped. On hover a colour fill sweeps up from the bottom.
+- **Closing collage** (`.hello-cta`, section 09) — "Let's talk.": on hover the words move apart and self-drawn stickers (portrait, BMX plate, BR→IT stamp, greetings, €3M+ ticket, paper plane, *Always in motion* badge) pop in between and drift with the pointer. On touch screens it opens by itself when it scrolls into view (`assets/js/hover.js`).
 
 ## Motion principles
 
@@ -59,7 +60,8 @@ All three load from Google Fonts. If they fail, the stack falls back to Georgia 
 2. **One protagonist per scene.** The globe in Origins, the rider in How I lead.
 3. **Scroll is the timeline.** Scenes are scrubbed by scroll, not played automatically. One exception: the hero story, where the globe's dots regroup into a BMX, a pen nib and a paper plane. It has chapter and pause buttons and returns to the globe as soon as the visitor scrolls.
 4. **Short.** Full scroll should take 60–90 seconds.
-5. **Respect the reader.** `prefers-reduced-motion` and failed script loads get a complete static layout.
+5. **Hover answers the hand.** Hover feedback (fill-sweep buttons, lifting cards, sliding radar rows, underline draws) is the one allowed non-narrative motion: it confirms what can be touched. Hover rules live under `(hover:hover) and (pointer:fine)` only.
+6. **Respect the reader.** `prefers-reduced-motion` and failed script loads get a complete static layout.
 
 ## Imagery
 

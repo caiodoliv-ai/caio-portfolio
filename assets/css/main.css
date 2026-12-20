@@ -484,11 +484,132 @@
     html.m .hello{display:block!important;font-size:84px;margin-bottom:14px}
     html.m .hello span{display:block!important;opacity:0;filter:blur(8px);transform:translateY(40%);transition:opacity .5s,filter .5s,transform .6s cubic-bezier(.22,1,.36,1)}
     html.m .hello span.in{opacity:1;filter:none;transform:none}
+
+    /* 9 closing collage: opens by itself when it scrolls into view (phone.js) */
+    .hello-cta{padding-block:var(--sec) calc(var(--sec) + 10px)}
+    .hc-link{font-size:clamp(56px,17vw,96px);--gap:.62em;margin-top:28px}
+    .hc-stickers{font-size:.8em}
   }
 
 
 
+
+  /* =========================================================
+     MOTION & HOVER · v2 (Dec 2026)
+     Interactions inspired by editorial Webflow portfolios:
+     fill-sweep buttons, lifting cards, sliding rows and the
+     closing "Let's talk" collage. Hover-only rules sit under
+     (hover:hover) so phones never get stuck hover states.
+     ========================================================= */
+  :root{--ease:cubic-bezier(.22,1,.36,1);--pop:cubic-bezier(.34,1.56,.64,1)}
+
+  /* softer scroll reveals: blur + rise (desktop, set by main.js) */
+  .anim .rv{filter:blur(8px)}
+  .anim .portrait img{clip-path:inset(100% 0 0 0 round 24px)}
+
+  /* ---------- buttons: colour sweeps up from the bottom ---------- */
+  .btn{position:relative;overflow:hidden;isolation:isolate;transition:transform .5s var(--ease),color .45s var(--ease),border-color .45s var(--ease)}
+  .btn::after{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;background:var(--clay);transform:translateY(102%);transition:transform .55s var(--ease)}
+  .btn.clay::after,.btn.line::after{background:var(--ink)}
+  .btn svg{transition:transform .5s var(--ease)}
+
+  /* ---------- the closing collage ---------- */
+  .hello-cta{text-align:center;padding-block:12vh 16vh;border-top:1px solid var(--line);overflow:hidden}
+  .hc-link{position:relative;display:flex;justify-content:center;align-items:center;margin:4vh auto 0;width:max-content;max-width:100%;
+    font:400 clamp(64px,11vw,190px)/1 var(--serif);letter-spacing:-.035em;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent;padding-block:.42em;
+    --gap:.85em}
+  .hc-link em{font-style:italic;color:var(--clay)}
+  .hc-word{display:inline-block;padding:0 .08em;transition:transform .8s var(--ease)}
+  .hc-stickers{position:relative;width:.18em;height:1em;flex:none;font-size:1em}
+  .hc-s{position:absolute;left:50%;top:50%;display:block;width:var(--w,.4em);opacity:0;
+    transform:translate(-50%,-50%) scale(.15) rotate(0deg);
+    translate:calc(var(--mx,0) * var(--d,.04px)) calc(var(--my,0) * var(--d,.04px));
+    transition:transform .45s cubic-bezier(.5,0,.75,0) calc((6 - var(--i)) * 25ms),opacity .3s ease calc((6 - var(--i)) * 25ms),translate .5s var(--ease);
+    pointer-events:none;will-change:transform}
+  .hc-link.open .hc-word:first-child{transform:translateX(calc(var(--gap) * -1))}
+  .hc-link.open .hc-word:last-child{transform:translateX(var(--gap))}
+  .hc-link.open .hc-s{opacity:1;transform:translate(-50%,-50%) translate(var(--x),var(--y)) rotate(var(--r)) scale(1);
+    transition:transform .9s var(--pop) calc(var(--i) * 60ms),opacity .25s ease calc(var(--i) * 60ms),translate .5s var(--ease)}
+  .hc-hint{font:500 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:3vh}
+
+  /* stickers: self-drawn, in the site palette (no logos) */
+  .s-photo{--x:-.36em;--y:-.06em;--r:-7deg;--w:.6em;--d:.07px;padding:.035em .035em .1em;background:#fff;border-radius:.04em;box-shadow:0 .04em .12em rgba(31,30,27,.18)}
+  .s-photo img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 20%;border-radius:.02em}
+  .s-plate{--x:.36em;--y:-.3em;--r:8deg;--w:.5em;--d:-.05px;background:#F2C94C;color:var(--ink);border:.02em solid var(--ink);border-radius:.07em;padding:.05em 0 .06em;font-family:var(--mono);line-height:1}
+  .s-plate b{display:block;font-size:.26em;font-weight:600;letter-spacing:-.04em}
+  .s-plate small{display:block;font-size:.055em;font-weight:600;letter-spacing:.18em;margin:.4em 0}
+  .s-stamp{--x:.52em;--y:.16em;--r:-14deg;--w:.5em;--d:.09px;color:var(--clay);background:var(--paper);border-radius:50%}
+  .s-stamp svg,.s-badge svg,.s-plane svg{display:block;width:100%;height:auto}
+  .s-bubble{--x:-.5em;--y:.4em;--r:-5deg;--w:auto;--d:-.08px;white-space:nowrap;background:var(--ink);color:var(--paper);font:500 .085em/1 var(--sans);letter-spacing:0;padding:.75em 1.05em;border-radius:1.4em 1.4em 1.4em .25em}
+  .s-ticket{--x:.08em;--y:.44em;--r:3deg;--w:auto;--d:.05px;background:var(--clay);color:#fff;border-radius:.05em;padding:.04em .07em .05em;white-space:nowrap;text-align:left;
+    -webkit-mask:radial-gradient(circle at 0 50%,transparent .03em,#000 .031em) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent .03em,#000 .031em) right/51% 100% no-repeat;
+            mask:radial-gradient(circle at 0 50%,transparent .03em,#000 .031em) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent .03em,#000 .031em) right/51% 100% no-repeat}
+  .s-ticket b{display:block;font:400 .2em/1 var(--serif);letter-spacing:-.03em}
+  .s-ticket small{display:block;font:600 .045em/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;margin-top:.5em;opacity:.9}
+  .s-plane{--x:-.02em;--y:-.44em;--r:14deg;--w:.3em;--d:.12px;color:var(--ink);background:var(--clay-soft);border-radius:50%;padding:.05em}
+  .s-badge{--x:-.74em;--y:-.34em;--r:-8deg;--w:.36em;--d:-.1px;color:var(--ink)}
+  .s-badge svg{animation:hcSpin 14s linear infinite;animation-play-state:paused}
+  .hc-link.open .s-badge svg{animation-play-state:running}
+  @keyframes hcSpin{to{transform:rotate(360deg)}}
+
+  @media (hover:hover) and (pointer:fine){
+    .btn:hover{transform:translateY(-2px);color:var(--paper)}
+    .btn.clay:hover{border-color:var(--ink)}
+    .btn.line:hover{border-color:var(--ink)}
+    .btn:not(.clay):not(.line):hover{border-color:var(--clay);color:#fff}
+    .btn:hover::after{transform:translateY(0)}
+    .btn:hover svg{transform:translateY(3px)}
+    body.night .nav .btn.line::after{background:var(--paper)}
+    body.night .nav .btn.line:hover{color:var(--ink);border-color:var(--paper)}
+
+    /* nav: a short accent line grows under the link */
+    .nav ul a{position:relative}
+    .nav ul a::after{content:"";position:absolute;left:50%;right:50%;bottom:4px;height:1.5px;background:var(--clay);transition:left .45s var(--ease),right .45s var(--ease)}
+    .nav ul a:hover::after,.nav ul a.on::after{left:12px;right:12px}
+
+    /* career cards lift, the accent line draws along the top */
+    .spec{position:relative;transition:transform .6s var(--ease),box-shadow .6s var(--ease),border-color .6s var(--ease)}
+    .spec::before{content:"";position:absolute;left:26px;right:26px;top:-1px;height:2px;background:var(--clay);transform:scaleX(0);transform-origin:left;transition:transform .7s var(--ease)}
+    .spec:hover{transform:translateY(-8px);box-shadow:0 24px 50px -28px rgba(31,30,27,.45)}
+    .spec:hover::before{transform:scaleX(1)}
+    .spec li::before{transition:transform .4s var(--ease)}
+    .spec:hover li::before{transform:scale(1.5)}
+
+    /* numbers: the accent "+" turns a quarter */
+    .stat b sup{display:inline-block;transition:transform .6s var(--pop)}
+    .stat:hover b sup{transform:rotate(90deg) scale(1.15)}
+
+    /* radar signals: row slides, an arrow appears */
+    .sig{transition:padding .55s var(--ease)}
+    .sig>span{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--clay);position:relative;align-self:center;opacity:0;transform:translateX(-12px) scale(.8);transition:opacity .45s var(--ease),transform .55s var(--ease),background .3s}
+    .sig>span::after{content:"→";position:absolute;inset:0;display:grid;place-items:center;color:var(--clay);font:500 15px var(--sans)}
+    .sig:hover{padding-left:14px}
+    .sig:hover>span{opacity:1;transform:none}
+
+    /* education, languages, right-now columns */
+    .tl-item::before{transition:transform .5s var(--pop),background .3s}
+    .tl-item:hover::before{transform:scale(1.35);background:var(--clay);border-color:var(--clay)}
+    .lang{transition:padding .5s var(--ease),color .3s}
+    .lang:hover{color:var(--clay)}
+    .col h3,.tl-item h3{background:linear-gradient(var(--clay),var(--clay)) 0 100%/0 1.5px no-repeat;transition:background-size .6s var(--ease);width:fit-content}
+    .col:hover h3,.tl-item:hover h3{background-size:100% 1.5px}
+
+    /* portrait: slow zoom inside its frame */
+    .portrait{overflow:hidden;border-radius:24px}
+    .portrait img{transition:transform 1.2s var(--ease),filter .8s}
+    .portrait:hover img{transform:scale(1.045);filter:saturate(1.05)}
+
+    .hc-link:hover .hc-word:first-child,.hc-link:focus-visible .hc-word:first-child{transform:translateX(calc(var(--gap) * -1))}
+    .hc-link:hover .hc-word:last-child,.hc-link:focus-visible .hc-word:last-child{transform:translateX(var(--gap))}
+    .hc-link:hover .hc-s,.hc-link:focus-visible .hc-s{opacity:1;transform:translate(-50%,-50%) translate(var(--x),var(--y)) rotate(var(--r)) scale(1);
+      transition:transform .9s var(--pop) calc(var(--i) * 60ms),opacity .25s ease calc(var(--i) * 60ms),translate .5s var(--ease)}
+    .hc-link:hover .s-badge svg{animation-play-state:running}
+  }
+  .hc-link:focus-visible{outline:2px solid var(--clay);outline-offset:12px;border-radius:12px}
+
   @media (prefers-reduced-motion:reduce){
     .rv{opacity:1;transform:none}
+    .anim .rv{filter:none}.anim .portrait img{clip-path:none}
+    .hc-word,.hc-s{transition:none!important}.s-badge svg{animation:none}
     .sweep,.blip,.scroll-cue i::after{animation:none}
   }

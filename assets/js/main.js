@@ -232,16 +232,18 @@ gsap.to(S, { op: 0, scale: () => isMobile() ? .7 : 1.1, labels: 0, ease: 'none',
 
 // reveals
 if (!REDUCED) {
-  gsap.to('.hero .rv', { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out', stagger: .1, delay: .5 });
+  gsap.to('.hero .rv', { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1.1, ease: 'power3.out', stagger: .1, delay: .5, onComplete: () => gsap.set('.hero .rv', { filter: 'none' }) });
   gsap.utils.toArray('.split').filter(el => !el.closest('.hero')).forEach(el => gsap.from(el.querySelectorAll('.w>span'), {
     yPercent: 115, duration: 1.1, ease: 'power4.out', stagger: .06, scrollTrigger: { trigger: el, start: 'top 85%' } }));
   gsap.utils.toArray('.rv').filter(el => !el.closest('.hero')).forEach(el => gsap.to(el, {
-    opacity: 1, y: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 90%' } }));
+    opacity: 1, y: 0, filter: 'blur(0px)', duration: 1, ease: 'power3.out', onComplete: () => gsap.set(el, { filter: 'none' }), scrollTrigger: { trigger: el, start: 'top 90%' } }));
+  // portrait opens like a curtain from the bottom
+  gsap.to('.portrait img', { clipPath: 'inset(0% 0 0 0 round 24px)', duration: 1.4, ease: 'power4.inOut', scrollTrigger: { trigger: '.portrait', start: 'top 80%' } });
   // mobile career cards: scale-in as they enter
   mm.add('(max-width: 900px)', () => {
     gsap.from('.spec', { scale: .9, opacity: 0, duration: .9, ease: 'power3.out', stagger: .12, scrollTrigger: { trigger: '#track', start: 'top 85%' } });
   });
-} else gsap.set('.rv', { opacity: 1, y: 0 });
+} else { gsap.set('.rv', { opacity: 1, y: 0, filter: 'none' }); gsap.set('.portrait img', { clipPath: 'none' }); }
 
 // counters
 document.querySelectorAll('[data-count]').forEach(el => {
