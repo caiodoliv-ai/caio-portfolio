@@ -51,7 +51,7 @@ None right now. If a fact is missing, add a `PLACEHOLDER` label in the code and 
 | Key numbers | 7+ years in marketing · €3M+ marketing/media budgets managed (Decathlon era) · 6+ cross-functional teams led · 100K+ email subscribers · 5+ co-marketing partners |
 | Leadership | Functional, cross-functional leadership across teams of mixed seniority |
 | BMX | Semi-professional BMX racing · 2009–2021 · Italy & Europe · 12 seasons |
-| Contacts shown | caiodoliv@gmail.com · linkedin.com/in/caiodoliv (no phone, no address) |
+| Contacts shown | hello@caiodoliv.com · linkedin.com/in/caiodoliv (no phone, no address) |
 
 The degree grade is intentionally **not** shown.
 
